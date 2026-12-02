@@ -1,8 +1,8 @@
 # Aplikasi Pemesanan Tiket Kebun Binatang
 
-Aplikasi desktop berbasis **Java Swing** untuk memesan tiket masuk kebun binatang. Pengguna memilih kategori tiket, mengisi data pemesan, melihat total harga secara langsung, lalu menyimpan pesanan ke tabel riwayat.
+Aplikasi desktop berbasis **Java Swing** untuk memesan tiket masuk kebun binatang. Pengguna memilih kategori tiket, mengisi data pemesan, melihat total harga secara langsung, lalu menyimpan pesanan ke tabel riwayat. Aplikasi memiliki **tiga halaman** yang dipilih lewat menu di bagian atas: **Pemesanan**, **Katalog Satwa**, dan **Statistik** penjualan.
 
-Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**. Pilar OOP yang diterapkan: **Interface**, **Abstract Class**, dan **Polymorphism**, didukung **Inheritance** dan **Encapsulation**.
+Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**. Pilar OOP yang diterapkan: **Interface** (`HargaTiket`), **Abstract Class** (`Tiket` dan `Satwa`), dan **Polymorphism**, didukung **Inheritance** dan **Encapsulation**.
 
 > **Anggota kelompok:** (isi nama dan NIM, maksimal 4 orang)
 > 1. ...
@@ -21,6 +21,9 @@ Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**
 | Hapus pesanan | Pilih baris pada tabel, lalu hapus (dengan konfirmasi) |
 | Ringkasan | Jumlah pesanan, total tiket terjual, dan total pendapatan |
 | Validasi input | Nama kosong, format atau tanggal lewat, dan jumlah di luar batas ditolak dengan pesan yang jelas |
+| Navigasi tiga halaman | Menu di header berpindah antara Pemesanan, Katalog Satwa, dan Statistik (CardLayout) |
+| Katalog satwa | 10 satwa dari 3 kelompok (Mamalia, Burung, Reptil). Bisa dicari berdasarkan nama, nama latin, atau habitat, difilter per kelompok, dan dilihat detailnya |
+| Statistik penjualan | Pesanan, tiket, pendapatan, dan porsi tiap kategori dalam tabel dan grafik batang, plus kategori terlaris |
 
 ### Aturan harga
 
@@ -36,17 +39,17 @@ Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**
 
 ## 2. Screenshot
 
-Seluruh screenshot (18 berkas) ada di folder `screenshots/`. Cuplikan utama:
+Seluruh screenshot (27 berkas) ada di folder `screenshots/`. Cuplikan utama:
 
-| Tampilan awal | Pratinjau diskon rombongan |
+| Halaman Pemesanan | Riwayat dan ringkasan |
 |---|---|
-| ![Tampilan awal](screenshots/01-tampilan-awal.png) | ![Rombongan](screenshots/04-pratinjau-rombongan-diskon.png) |
+| ![Tampilan awal](screenshots/01-tampilan-awal.png) | ![Riwayat](screenshots/11-riwayat-dan-ringkasan.png) |
 
-| Dialog pesanan berhasil | Riwayat dan ringkasan |
+| Halaman Katalog Satwa | Halaman Statistik |
 |---|---|
-| ![Sukses](screenshots/09b-sukses-dengan-jendela.png) | ![Riwayat](screenshots/11-riwayat-dan-ringkasan.png) |
+| ![Katalog](screenshots/18-katalog-detail-burung.png) | ![Statistik](screenshots/23-statistik-terisi.png) |
 
-Daftar lengkap: `01` tampilan awal, `02`-`05` pratinjau harga tiap kategori, `06`-`08` validasi input, `09` pesanan berhasil, `10` hapus tanpa memilih baris, `11`-`12` riwayat dan baris terpilih, `13`-`14` konfirmasi dan hasil hapus, `15`-`16` form sebelum dan sesudah Reset.
+Daftar lengkap: `01`-`05` pratinjau harga tiap kategori, `06`-`08` validasi input, `09` pesanan berhasil, `10`-`14` riwayat dan hapus, `15`-`16` Reset, `17`-`21` dan `25` katalog satwa (daftar, detail, filter, pencarian, tidak ditemukan), `22`-`24` statistik (kosong, terisi, setelah hapus).
 
 ---
 
@@ -56,26 +59,32 @@ Daftar lengkap: `01` tampilan awal, `02`-`05` pratinjau harga tiap kategori, `06
 TiketKebunBinatang/
 ├── src/
 │   ├── Main.java                         Titik masuk aplikasi
-│   ├── model/                            Data dan aturan harga (inti OOP)
+│   ├── model/                            Data dan aturan (inti OOP)
 │   │   ├── HargaTiket.java               INTERFACE
-│   │   ├── Tiket.java                    ABSTRACT CLASS
-│   │   ├── TiketDewasa.java              subclass
-│   │   ├── TiketAnak.java                subclass
-│   │   ├── TiketPelajar.java             subclass
-│   │   ├── TiketRombongan.java           subclass
-│   │   ├── TiketWisatawanAsing.java      subclass
-│   │   └── Pesanan.java                  data satu transaksi
+│   │   ├── Tiket.java                    ABSTRACT CLASS (tiket)
+│   │   ├── TiketDewasa / TiketAnak / TiketPelajar / TiketRombongan / TiketWisatawanAsing   subclass
+│   │   ├── Pesanan.java                  data satu transaksi
+│   │   ├── RingkasanKategori.java        data statistik satu kategori
+│   │   ├── Satwa.java                    ABSTRACT CLASS (satwa)
+│   │   └── Mamalia / Burung / Reptil     subclass Satwa
 │   ├── controller/                       Logika bisnis
-│   │   ├── PemesananController.java      validasi, simpan, hitung ringkasan
-│   │   └── PemesananException.java       exception untuk input tidak valid
+│   │   ├── PemesananController.java      validasi, simpan, ringkasan, statistik
+│   │   ├── PemesananException.java       exception untuk input tidak valid
+│   │   └── KatalogController.java        daftar satwa, pencarian, filter
 │   ├── view/                             Tampilan (Swing)
 │   │   ├── MainFrame.java                Jendela aplikasi (pembungkus)
-│   │   ├── MainPanel.java                Isi tampilan: form, tabel, ringkasan
+│   │   ├── MainPanel.java                Header, menu navigasi, dan CardLayout
+│   │   ├── PanelPemesanan.java           Halaman 1: form, tabel riwayat
+│   │   ├── PanelKatalog.java             Halaman 2: katalog satwa
+│   │   ├── PanelStatistik.java           Halaman 3: statistik penjualan
+│   │   ├── GrafikBatang.java             Grafik batang (Graphics2D)
+│   │   ├── Tema.java                     Warna, font, kartu bersama
+│   │   ├── TabelRenderer.java            Gaya sel tabel
 │   │   ├── RoundedPanel.java             Panel "kartu" bersudut membulat
 │   │   └── RoundButton.java              Tombol datar bersudut membulat
 │   └── util/
 │       └── FormatUtil.java               Format rupiah
-├── test/UjiLogika.java                   Pengujian otomatis logika harga dan controller
+├── test/UjiLogika.java                   Pengujian otomatis logika
 ├── screenshots/                          Tangkapan layar aplikasi
 ├── laporan/                              Laporan project (Word)
 ├── jalankan.sh / jalankan.bat            Skrip kompilasi + menjalankan
@@ -169,6 +178,38 @@ Contoh hasil pemanggilan yang sama pada jumlah berbeda:
 - `Pesanan` immutable: tidak bisa diubah setelah dibuat.
 - `PemesananController` mengembalikan daftar yang dibungkus `Collections.unmodifiableList`, sehingga data tidak bisa diubah dari luar tanpa lewat method controller.
 
+### 4.6 Abstract Class `Satwa` dan Polymorphism pada Katalog Satwa
+
+`Satwa` adalah abstract class kedua. Data yang sama untuk semua satwa (nama, nama latin, asal, habitat, makanan, status konservasi) ditulis sekali, sedangkan tiga hal yang berbeda tiap kelompok dibiarkan abstrak:
+
+```java
+public abstract class Satwa {
+    public abstract String getKelompok();
+    public abstract String getCiriKelompok();
+    public abstract String getJadwalMakan();
+}
+```
+
+`Mamalia`, `Burung`, dan `Reptil` mewarisi `Satwa` dan mengisi ketiga method itu. `KatalogController` menyimpan semua satwa sebagai `List<Satwa>`. Pada `PanelKatalog.tampilkanDetail()`, kode yang sama menampilkan detail semua satwa, tetapi ciri kelompok dan jadwal makannya berbeda sesuai objek yang dipilih (polymorphism):
+
+```java
+Satwa s = tampil.get(baris);
+lblCiri.setText(html(s.getCiriKelompok()));
+lblJadwal.setText(html(s.getJadwalMakan()));
+```
+
+| Satwa | `getKelompok()` | `getJadwalMakan()` |
+|---|---|---|
+| Gajah Sumatera (`Mamalia`) | Mamalia | 2 kali sehari (pagi dan sore). |
+| Elang Jawa (`Burung`) | Burung | 1 kali sehari (pagi hari). |
+| Komodo (`Reptil`) | Reptil | Beberapa kali dalam seminggu. |
+
+> Data satwa dan jadwal makan hanyalah contoh untuk keperluan tugas.
+
+### 4.7 Statistik penjualan
+
+`PemesananController.getRingkasanPerKategori()` menghitung pesanan, tiket, dan pendapatan tiap kategori dan mengembalikan daftar `RingkasanKategori` (immutable). `PanelStatistik` menampilkannya dalam tabel, sedangkan `GrafikBatang` menggambar grafik batang sendiri dengan `Graphics2D`. Data dibaca ulang setiap kali halaman dibuka.
+
 ### Diagram kelas
 
 ```
@@ -186,6 +227,16 @@ Pesanan ──memegang──▶ HargaTiket          PemesananController ──me
 MainFrame ──berisi──▶ MainPanel ──memakai──▶ PemesananController
 ```
 
+### Diagram kelas (katalog satwa)
+
+```
+                <<abstract>> Satwa  ◀──mengelola── KatalogController
+                      ▲
+                      │ extends
+        ┌─────────────┼─────────────┐
+     Mamalia        Burung        Reptil
+```
+
 ---
 
 ## 5. Alur Program
@@ -200,6 +251,9 @@ MainFrame ──berisi──▶ MainPanel ──memakai──▶ PemesananContro
    4. GUI menambahkan baris ke tabel, memperbarui ringkasan, menampilkan dialog sukses, lalu mengosongkan form.
 5. **Pengguna menekan "Hapus Pesanan"**: baris terpilih dikonfirmasi, dihapus lewat `controller.hapusPesanan(kode)`, lalu tabel dan ringkasan diperbarui.
 6. **Tombol "Reset"** mengembalikan form ke kondisi awal. **Tombol "Hitung"** memperbarui pratinjau secara manual.
+
+7. **Berpindah halaman**: tombol menu di header (`MainPanel`) menampilkan halaman yang dipilih lewat `CardLayout`. Halaman Statistik membaca ulang data dari controller setiap kali dibuka.
+8. **Katalog Satwa**: mengetik di kolom cari atau mengganti filter kelompok memanggil `KatalogController.cari(...)`, tabel diisi ulang, lalu detail baris terpilih ditampilkan.
 
 ### Aturan validasi
 
@@ -246,7 +300,7 @@ Buat proyek Java baru, jadikan folder `src` sebagai source folder, lalu jalankan
 
 ## 7. Pengujian
 
-Logika harga dan controller diuji dengan **32 pengecekan otomatis** di `test/UjiLogika.java` (tanpa library tambahan): perhitungan tiap kategori termasuk batas diskon rombongan di 9 dan 10 tiket, penolakan jumlah 0, semua aturan validasi, pembuatan kode pesanan, penghapusan, dan perhitungan ringkasan. Seluruhnya lulus.
+Logika program diuji dengan **53 pengecekan otomatis** di `test/UjiLogika.java` (tanpa library tambahan): perhitungan tiap kategori termasuk batas diskon rombongan di 9 dan 10 tiket, semua aturan validasi, pembuatan kode pesanan, penghapusan, ringkasan, statistik per kategori, kategori terlaris, pencarian dan filter katalog satwa, serta polymorphism pada `Satwa`. Seluruhnya lulus.
 
 ```bash
 mkdir -p out testout
@@ -255,4 +309,4 @@ javac -encoding UTF-8 -cp out -d testout test/UjiLogika.java
 java -cp out:testout UjiLogika          # Windows: gunakan ; sebagai ganti :
 ```
 
-Tampilan GUI diperiksa lewat skenario pada laporan (pratinjau tiap kategori, validasi, pesan, hapus, reset).
+Tampilan GUI diperiksa lewat skenario pada laporan (pratinjau tiap kategori, validasi, pesan, hapus, reset, katalog satwa, dan statistik).

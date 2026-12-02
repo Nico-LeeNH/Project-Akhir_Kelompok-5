@@ -1,5 +1,10 @@
+import controller.KatalogController;
 import controller.PemesananController;
 import view.MainFrame;
+import view.MainPanel;
+import view.PanelKatalog;
+import view.PanelPemesanan;
+import view.PanelStatistik;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -18,7 +23,11 @@ public class Main {
             } catch (Exception e) {
                 // Jika gagal, aplikasi tetap berjalan dengan tampilan bawaan.
             }
-            new MainFrame(new PemesananController()).setVisible(true);
+            PemesananController pemesanan = new PemesananController();
+            KatalogController katalog = new KatalogController();
+            MainPanel isi = new MainPanel(new PanelPemesanan(pemesanan), new PanelKatalog(katalog),
+                    new PanelStatistik(pemesanan));
+            new MainFrame(isi).setVisible(true);
         });
     }
 }

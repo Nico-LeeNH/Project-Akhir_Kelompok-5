@@ -2,6 +2,7 @@ package controller;
 
 import model.HargaTiket;
 import model.Pesanan;
+import model.RingkasanKategori;
 import model.TiketAnak;
 import model.TiketDewasa;
 import model.TiketPelajar;
@@ -127,6 +128,39 @@ public class PemesananController {
             total += p.getJumlah();
         }
         return total;
+    }
+
+    /**
+     * Menghitung ringkasan penjualan untuk setiap kategori tiket (termasuk yang belum terjual).
+     * Urutannya sama dengan {@link #getDaftarKategori()}.
+     */
+    public List<RingkasanKategori> getRingkasanPerKategori() {
+        List<RingkasanKategori> hasil = new ArrayList<>();
+        for (HargaTiket kategori : daftarKategori) {
+            int pesanan = 0;
+            int tiket = 0;
+            int pendapatan = 0;
+            for (Pesanan p : daftarPesanan) {
+                if (p.getTiket().getNamaKategori().equals(kategori.getNamaKategori())) {
+                    pesanan++;
+                    tiket += p.getJumlah();
+                    pendapatan += p.getTotal();
+                }
+            }
+            hasil.add(new RingkasanKategori(kategori.getNamaKategori(), pesanan, tiket, pendapatan));
+        }
+        return hasil;
+    }
+
+    /** @return ringkasan kategori dengan tiket terjual terbanyak, atau null jika belum ada penjualan */
+    public RingkasanKategori getKategoriTerlaris() {
+        RingkasanKategori terlaris = null;
+        for (RingkasanKategori r : getRingkasanPerKategori()) {
+            if (r.getJumlahTiket() > 0 && (terlaris == null || r.getJumlahTiket() > terlaris.getJumlahTiket())) {
+                terlaris = r;
+            }
+        }
+        return terlaris;
     }
 
     /** Mengubah teks dd-MM-yyyy menjadi LocalDate, atau melempar PemesananException. */
