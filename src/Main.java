@@ -16,6 +16,9 @@ import javax.swing.UIManager;
 public class Main {
 
     public static void main(String[] args) {
+        // Teks dihaluskan (anti-aliasing) agar huruf terlihat tajam dan modern.
+        System.setProperty("awt.useSystemAAFontSettings", "on");
+        System.setProperty("swing.aatext", "true");
         SwingUtilities.invokeLater(() -> {
             try {
                 // Look and feel bawaan Java agar warna tombol tampil sama di semua OS.

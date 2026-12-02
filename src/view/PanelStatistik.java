@@ -56,20 +56,19 @@ public class PanelStatistik extends JPanel {
 
     private void susunTampilan() {
         setBackground(LATAR);
-        setBorder(BorderFactory.createEmptyBorder(16, 16, 14, 16));
+        setBorder(BorderFactory.createEmptyBorder(20, 26, 20, 26));
 
-        JPanel isi = new JPanel(new BorderLayout(14, 0));
+        JPanel isi = new JPanel(new BorderLayout(12, 0));
         isi.setOpaque(false);
         isi.add(buatKartuTabel(), BorderLayout.WEST);
         isi.add(buatKartuGrafik(), BorderLayout.CENTER);
 
-        JPanel bawah = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JPanel bawah = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         bawah.setOpaque(false);
-        bawah.add(buatChip("Kategori terlaris", lblTerlaris));
-        bawah.add(new JLabel("   "));
-        bawah.add(buatChip("Total pendapatan", lblTotal));
+        bawah.add(Tema.statTile("Kategori terlaris", lblTerlaris));
+        bawah.add(Tema.statTile("Total pendapatan", lblTotal));
 
-        JPanel tengah = new JPanel(new BorderLayout(0, 14));
+        JPanel tengah = new JPanel(new BorderLayout(0, 10));
         tengah.setOpaque(false);
         tengah.add(isi, BorderLayout.CENTER);
         tengah.add(bawah, BorderLayout.SOUTH);
@@ -78,15 +77,9 @@ public class PanelStatistik extends JPanel {
 
     private JPanel buatKartuTabel() {
         JPanel kartu = Tema.kartu("Ringkasan per Kategori");
-        kartu.setPreferredSize(new Dimension(540, 0));
+        kartu.setPreferredSize(new Dimension(560, 0));
 
-        tabel.setFont(font(Font.PLAIN, 13));
-        tabel.setRowHeight(34);
-        tabel.setFillsViewportHeight(true);
-        tabel.setShowGrid(false);
-        tabel.setIntercellSpacing(new Dimension(0, 0));
-        tabel.getTableHeader().setReorderingAllowed(false);
-        tabel.getTableHeader().setPreferredSize(new Dimension(100, 34));
+        JScrollPane scroll = Tema.gayaTabel(tabel, 42);
         tabel.getTableHeader().setDefaultRenderer(new TabelRenderer(true, 1));
         TabelRenderer kiri = new TabelRenderer(false, Integer.MAX_VALUE);
         TabelRenderer kanan = new TabelRenderer(false, Integer.MAX_VALUE);
@@ -98,10 +91,6 @@ public class PanelStatistik extends JPanel {
         for (int i = 0; i < lebar.length; i++) {
             tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
         }
-        JScrollPane scroll = new JScrollPane(tabel);
-        scroll.setColumnHeaderView(tabel.getTableHeader());
-        scroll.setBorder(BorderFactory.createLineBorder(GARIS));
-        scroll.getViewport().setBackground(Color.WHITE);
         kartu.add(scroll, BorderLayout.CENTER);
         return kartu;
     }
@@ -111,19 +100,6 @@ public class PanelStatistik extends JPanel {
         grafik.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
         kartu.add(grafik, BorderLayout.CENTER);
         return kartu;
-    }
-
-    private JPanel buatChip(String judul, JLabel nilai) {
-        RoundedPanel chip = new RoundedPanel(new BorderLayout(10, 0), 14, Color.WHITE, GARIS);
-        chip.setBorder(BorderFactory.createEmptyBorder(7, 14, 7, 14));
-        JLabel lbl = new JLabel(judul);
-        lbl.setFont(font(Font.PLAIN, 12));
-        lbl.setForeground(TEKS_ABU);
-        nilai.setFont(font(Font.BOLD, 15));
-        nilai.setForeground(HIJAU_TUA);
-        chip.add(lbl, BorderLayout.WEST);
-        chip.add(nilai, BorderLayout.CENTER);
-        return chip;
     }
 
     /** Membaca ulang data penjualan dari controller dan menggambar ulang tabel serta grafik. */

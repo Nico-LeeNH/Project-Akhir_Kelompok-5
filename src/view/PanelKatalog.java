@@ -40,7 +40,7 @@ public class PanelKatalog extends JPanel {
 
     private final transient KatalogController controller;
 
-    private final JTextField txtCari = new JTextField();
+    private final InputField txtCari = new InputField("Ketik kata kunci...");
     private final JComboBox<String> cmbKelompok = new JComboBox<>();
     private final DefaultTableModel modelTabel;
     private final JTable tabel;
@@ -87,8 +87,8 @@ public class PanelKatalog extends JPanel {
 
     private void susunTampilan() {
         setBackground(LATAR);
-        setBorder(BorderFactory.createEmptyBorder(16, 16, 14, 16));
-        JPanel isi = new JPanel(new BorderLayout(14, 0));
+        setBorder(BorderFactory.createEmptyBorder(20, 26, 20, 26));
+        JPanel isi = new JPanel(new BorderLayout(12, 0));
         isi.setOpaque(false);
         isi.add(buatKartuDaftar(), BorderLayout.WEST);
         isi.add(buatKartuDetail(), BorderLayout.CENTER);
@@ -97,13 +97,9 @@ public class PanelKatalog extends JPanel {
 
     private JPanel buatKartuDaftar() {
         JPanel kartu = Tema.kartu("Daftar Satwa");
-        kartu.setPreferredSize(new Dimension(520, 0));
+        kartu.setPreferredSize(new Dimension(540, 0));
 
-        txtCari.setFont(font(Font.PLAIN, 14));
-        txtCari.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(GARIS), BorderFactory.createEmptyBorder(7, 9, 7, 9)));
-        cmbKelompok.setFont(font(Font.PLAIN, 13));
-        cmbKelompok.setBackground(Color.WHITE);
+        Tema.gayaCombo(cmbKelompok);
 
         JPanel filter = new JPanel(new GridBagLayout());
         filter.setOpaque(false);
@@ -120,23 +116,15 @@ public class PanelKatalog extends JPanel {
         c.gridy = 1;
         c.gridx = 0;
         c.weightx = 1;
-        c.insets = new Insets(3, 0, 0, 0);
+        c.insets = new Insets(5, 0, 0, 0);
         filter.add(txtCari, c);
         c.gridx = 1;
         c.weightx = 0;
-        c.insets = new Insets(3, 10, 0, 0);
-        cmbKelompok.setPreferredSize(new Dimension(130, 36));
+        c.insets = new Insets(5, 10, 0, 0);
+        cmbKelompok.setPreferredSize(new Dimension(150, 42));
         filter.add(cmbKelompok, c);
 
-        tabel.setFont(font(Font.PLAIN, 13));
-        tabel.setRowHeight(32);
-        tabel.setFillsViewportHeight(true);
-        tabel.setShowGrid(false);
-        tabel.setIntercellSpacing(new Dimension(0, 0));
-        tabel.setSelectionBackground(new Color(0xCFE8CC));
-        tabel.setSelectionForeground(Color.BLACK);
-        tabel.getTableHeader().setReorderingAllowed(false);
-        tabel.getTableHeader().setPreferredSize(new Dimension(100, 34));
+        JScrollPane scroll = Tema.gayaTabel(tabel, 40);
         tabel.getTableHeader().setDefaultRenderer(new TabelRenderer(true, Integer.MAX_VALUE));
         TabelRenderer sel = new TabelRenderer(false, Integer.MAX_VALUE);
         for (int i = 0; i < KOLOM.length; i++) {
@@ -146,15 +134,11 @@ public class PanelKatalog extends JPanel {
         tabel.getColumnModel().getColumn(1).setPreferredWidth(90);
         tabel.getColumnModel().getColumn(2).setPreferredWidth(140);
 
-        JScrollPane scroll = new JScrollPane(tabel);
-        scroll.setColumnHeaderView(tabel.getTableHeader());
-        scroll.setBorder(BorderFactory.createLineBorder(GARIS));
-        scroll.getViewport().setBackground(Color.WHITE);
 
         lblJumlah.setFont(font(Font.PLAIN, 12));
         lblJumlah.setForeground(TEKS_ABU);
 
-        JPanel isi = new JPanel(new BorderLayout(0, 10));
+        JPanel isi = new JPanel(new BorderLayout(0, 12));
         isi.setOpaque(false);
         isi.add(filter, BorderLayout.NORTH);
         isi.add(scroll, BorderLayout.CENTER);
@@ -166,7 +150,7 @@ public class PanelKatalog extends JPanel {
     private JPanel buatKartuDetail() {
         JPanel kartu = Tema.kartu("Detail Satwa");
 
-        lblNama.setFont(font(Font.BOLD, 26));
+        lblNama.setFont(font(Font.BOLD, 28));
         lblNama.setForeground(HIJAU_TUA);
         lblLatin.setFont(font(Font.ITALIC, 14));
         lblLatin.setForeground(TEKS_ABU);
@@ -191,7 +175,7 @@ public class PanelKatalog extends JPanel {
         c.gridy = y++;
         kolom.add(lblLatin, c);
         c.gridy = y++;
-        c.insets = new Insets(10, 0, 6, 0);
+        c.insets = new Insets(12, 0, 4, 0);
         kolom.add(baris, c);
         y = tambahInfo(kolom, c, y, "Asal", lblAsal);
         y = tambahInfo(kolom, c, y, "Habitat", lblHabitat);
@@ -209,26 +193,29 @@ public class PanelKatalog extends JPanel {
     private int tambahInfo(JPanel panel, GridBagConstraints c, int y, String judul, JLabel nilai) {
         c.weighty = 0;
         c.gridy = y;
-        c.insets = new Insets(12, 0, 2, 0);
-        panel.add(labelKecil(judul), c);
-        nilai.setFont(font(Font.PLAIN, 14));
-        nilai.setVerticalAlignment(SwingConstants.TOP);
+        c.insets = new Insets(14, 0, 0, 0);
+        panel.add(Tema.pemisah(), c);
         c.gridy = y + 1;
+        c.insets = new Insets(12, 0, 3, 0);
+        JLabel lblJudul = labelKecil(judul);
+        lblJudul.setFont(font(Font.BOLD, 12));
+        panel.add(lblJudul, c);
+        nilai.setFont(font(Font.PLAIN, 14));
+        nilai.setForeground(TEKS);
+        nilai.setVerticalAlignment(SwingConstants.TOP);
+        c.gridy = y + 2;
         c.insets = new Insets(0, 0, 0, 0);
         panel.add(nilai, c);
-        return y + 2;
+        return y + 3;
     }
 
     private JLabel labelKecil(String teks) {
-        JLabel l = new JLabel(teks);
-        l.setFont(font(Font.PLAIN, 12));
-        l.setForeground(TEKS_ABU);
-        return l;
+        return Tema.labelKecil(teks);
     }
 
     private RoundedPanel chip(JLabel isi, Color latar, Color teks) {
-        RoundedPanel p = new RoundedPanel(new BorderLayout(), 14, latar, null);
-        p.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
+        RoundedPanel p = new RoundedPanel(new BorderLayout(), 24, latar, null);
+        p.setBorder(BorderFactory.createEmptyBorder(5, 14, 5, 14));
         isi.setFont(font(Font.BOLD, 12));
         isi.setForeground(teks);
         p.add(isi, BorderLayout.CENTER);

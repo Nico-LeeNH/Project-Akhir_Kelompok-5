@@ -32,6 +32,8 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.Insets;
 import java.text.ParseException;
 import java.time.LocalDate;
@@ -54,8 +56,8 @@ public class PanelPemesanan extends JPanel {
     private final transient PemesananController controller;
 
     // Komponen form
-    private final JTextField txtNama = new JTextField();
-    private final JTextField txtTanggal = new JTextField();
+    private final InputField txtNama = new InputField("mis. Budi Santoso");
+    private final InputField txtTanggal = new InputField(null);
     private final JComboBox<HargaTiket> cmbKategori = new JComboBox<>();
     private final JSpinner spnJumlah =
             new JSpinner(new SpinnerNumberModel(1, 1, PemesananController.MAKS_JUMLAH_TIKET, 1));
@@ -91,11 +93,14 @@ public class PanelPemesanan extends JPanel {
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 if (getRowCount() == 0) { // pesan kosong agar tabel tidak terlihat "rusak"
-                    g.setColor(TEKS_ABU);
-                    g.setFont(new Font(FONT, Font.PLAIN, 14));
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                    g2.setColor(TEKS_ABU);
+                    g2.setFont(new Font(FONT, Font.PLAIN, 14));
                     String teks = "Belum ada pesanan. Isi form lalu tekan Pesan Tiket.";
-                    int lebar = g.getFontMetrics().stringWidth(teks);
-                    g.drawString(teks, (getWidth() - lebar) / 2, 70);
+                    int lebar = g2.getFontMetrics().stringWidth(teks);
+                    g2.drawString(teks, (getWidth() - lebar) / 2, 80);
+                    g2.dispose();
                 }
             }
         };
@@ -119,14 +124,14 @@ public class PanelPemesanan extends JPanel {
     }
 
     private void susunTampilan() {
-        JPanel isi = new JPanel(new BorderLayout(14, 0));
+        JPanel isi = new JPanel(new BorderLayout(12, 0));
         isi.setOpaque(false);
         isi.add(buatPanelForm(), BorderLayout.WEST);
         isi.add(buatPanelTabel(), BorderLayout.CENTER);
 
         setBackground(LATAR);
-        setBorder(BorderFactory.createEmptyBorder(16, 16, 14, 16));
-        JPanel tengah = new JPanel(new BorderLayout(0, 14));
+        setBorder(BorderFactory.createEmptyBorder(20, 26, 20, 26));
+        JPanel tengah = new JPanel(new BorderLayout(0, 10));
         tengah.setOpaque(false);
         tengah.add(isi, BorderLayout.CENTER);
         tengah.add(buatPanelBawah(), BorderLayout.SOUTH);
@@ -139,7 +144,6 @@ public class PanelPemesanan extends JPanel {
 
     private JPanel buatPanelForm() {
         JPanel kartu = buatKartu("Form Pemesanan");
-        kartu.setPreferredSize(new Dimension(360, 0));
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
@@ -149,10 +153,8 @@ public class PanelPemesanan extends JPanel {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.anchor = GridBagConstraints.NORTHWEST;
 
-        gayaInput(txtNama);
-        gayaInput(txtTanggal);
-        gayaCombo();
-        gayaSpinner();
+        Tema.gayaCombo(cmbKategori);
+        Tema.gayaSpinner(spnJumlah);
 
         int baris = 0;
         baris = tambahField(form, c, baris, "Nama pemesan", txtNama);
@@ -161,24 +163,24 @@ public class PanelPemesanan extends JPanel {
         baris = tambahField(form, c, baris, "Jumlah tiket", spnJumlah);
 
         // Kotak hasil perhitungan
-        RoundedPanel hasil = new RoundedPanel(new GridBagLayout(), 14, HIJAU_MUDA, null);
-        hasil.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        RoundedPanel hasil = new RoundedPanel(new GridBagLayout(), 16, HIJAU_MUDA, null);
+        hasil.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
         GridBagConstraints h = new GridBagConstraints();
         h.gridx = 0;
         h.weightx = 1;
         h.fill = GridBagConstraints.HORIZONTAL;
         h.anchor = GridBagConstraints.WEST;
 
-        lblHargaSatuan.setFont(new Font(FONT, Font.BOLD, 13));
+        lblHargaSatuan.setFont(new Font(FONT, Font.BOLD, 14));
         lblHargaSatuan.setForeground(HIJAU_TUA);
         lblKeterangan.setFont(new Font(FONT, Font.PLAIN, 12));
         lblKeterangan.setForeground(TEKS_ABU);
         lblKeterangan.setVerticalAlignment(SwingConstants.TOP);
-        lblKeterangan.setPreferredSize(new Dimension(280, 34));
+        lblKeterangan.setPreferredSize(new Dimension(300, 36));
         JLabel lblTotalJudul = new JLabel("Total pembayaran");
         lblTotalJudul.setFont(new Font(FONT, Font.PLAIN, 12));
         lblTotalJudul.setForeground(TEKS_ABU);
-        lblTotal.setFont(new Font(FONT, Font.BOLD, 28));
+        lblTotal.setFont(new Font(FONT, Font.BOLD, 30));
         lblTotal.setForeground(HIJAU_TUA);
 
         h.gridy = 0;
@@ -186,14 +188,14 @@ public class PanelPemesanan extends JPanel {
         h.gridy = 1;
         hasil.add(lblKeterangan, h);
         h.gridy = 2;
-        h.insets = new Insets(8, 0, 0, 0);
+        h.insets = new Insets(10, 0, 0, 0);
         hasil.add(lblTotalJudul, h);
         h.gridy = 3;
         h.insets = new Insets(0, 0, 0, 0);
         hasil.add(lblTotal, h);
 
         c.gridy = baris++;
-        c.insets = new Insets(14, 0, 0, 0);
+        c.insets = new Insets(18, 0, 0, 0);
         form.add(hasil, c);
 
         // Tombol aksi
@@ -213,12 +215,12 @@ public class PanelPemesanan extends JPanel {
         t.weightx = 2;
         panelTombol.add(btnPesan, t);
         t.weightx = 1;
-        t.insets = new Insets(0, 8, 0, 0);
+        t.insets = new Insets(0, 10, 0, 0);
         panelTombol.add(btnHitung, t);
         panelTombol.add(btnReset, t);
 
         c.gridy = baris;
-        c.insets = new Insets(14, 0, 0, 0);
+        c.insets = new Insets(18, 0, 0, 0);
         form.add(panelTombol, c);
 
         c.gridy = baris + 1;
@@ -226,15 +228,17 @@ public class PanelPemesanan extends JPanel {
         form.add(Box.createGlue(), c);
 
         kartu.add(form, BorderLayout.CENTER);
+        // Tinggi mengikuti isi form agar tombol tidak terpotong; lebar tetap.
+        kartu.setPreferredSize(null);
+        kartu.setPreferredSize(new Dimension(400, kartu.getPreferredSize().height));
         return kartu;
     }
 
     private int tambahField(JPanel panel, GridBagConstraints c, int baris, String teksLabel, JComponent input) {
-        JLabel label = new JLabel(teksLabel);
-        label.setFont(new Font(FONT, Font.PLAIN, 12));
-        label.setForeground(TEKS_ABU);
+        JLabel label = Tema.labelKecil(teksLabel);
+        label.setFont(new Font(FONT, Font.BOLD, 12));
         c.gridy = baris;
-        c.insets = new Insets(baris == 0 ? 0 : 10, 0, 3, 0);
+        c.insets = new Insets(baris == 0 ? 0 : 12, 0, 5, 0);
         panel.add(label, c);
         c.gridy = baris + 1;
         c.insets = new Insets(0, 0, 0, 0);
@@ -242,41 +246,10 @@ public class PanelPemesanan extends JPanel {
         return baris + 2;
     }
 
-    private void gayaInput(JTextField field) {
-        field.setFont(new Font(FONT, Font.PLAIN, 14));
-        field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(GARIS),
-                BorderFactory.createEmptyBorder(7, 9, 7, 9)));
-    }
-
-    private void gayaCombo() {
-        cmbKategori.setFont(new Font(FONT, Font.PLAIN, 13));
-        cmbKategori.setBackground(Color.WHITE);
-        cmbKategori.setPreferredSize(new Dimension(100, 36));
-    }
-
-    private void gayaSpinner() {
-        spnJumlah.setFont(new Font(FONT, Font.PLAIN, 14));
-        spnJumlah.setBorder(BorderFactory.createLineBorder(GARIS));
-        JTextField editor = ((JSpinner.DefaultEditor) spnJumlah.getEditor()).getTextField();
-        editor.setFont(new Font(FONT, Font.PLAIN, 14));
-        editor.setHorizontalAlignment(SwingConstants.LEFT);
-        editor.setBorder(BorderFactory.createEmptyBorder(6, 9, 6, 9));
-        spnJumlah.setPreferredSize(new Dimension(100, 36));
-    }
-
     private JPanel buatPanelTabel() {
         JPanel kartu = buatKartu("Riwayat Pesanan");
 
-        tabel.setFont(new Font(FONT, Font.PLAIN, 13));
-        tabel.setRowHeight(32);
-        tabel.setFillsViewportHeight(true);
-        tabel.setShowGrid(false);
-        tabel.setIntercellSpacing(new Dimension(0, 0));
-        tabel.setSelectionBackground(new Color(0xCFE8CC));
-        tabel.setSelectionForeground(Color.BLACK);
-        tabel.getTableHeader().setReorderingAllowed(false);
-        tabel.getTableHeader().setPreferredSize(new Dimension(100, 34));
+        JScrollPane scroll = Tema.gayaTabel(tabel, 42);
         tabel.getTableHeader().setDefaultRenderer(new TabelRenderer(true, 4));
 
         TabelRenderer kiri = new TabelRenderer(false, Integer.MAX_VALUE);
@@ -290,10 +263,6 @@ public class PanelPemesanan extends JPanel {
             tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
         }
 
-        JScrollPane scroll = new JScrollPane(tabel);
-        scroll.setColumnHeaderView(tabel.getTableHeader());
-        scroll.setBorder(BorderFactory.createLineBorder(GARIS));
-        scroll.getViewport().setBackground(Color.WHITE);
         scroll.setPreferredSize(new Dimension(620, 380));
         kartu.add(scroll, BorderLayout.CENTER);
         return kartu;
@@ -303,35 +272,23 @@ public class PanelPemesanan extends JPanel {
         JPanel bawah = new JPanel(new BorderLayout());
         bawah.setOpaque(false);
 
-        JPanel statistik = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel statistik = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         statistik.setOpaque(false);
-        statistik.add(buatChip("Pesanan", lblJumlahPesanan));
-        statistik.add(buatChip("Tiket terjual", lblTiketTerjual));
-        statistik.add(buatChip("Total pendapatan", lblPendapatan));
+        statistik.add(Tema.statTile("Pesanan", lblJumlahPesanan));
+        statistik.add(Tema.statTile("Tiket terjual", lblTiketTerjual));
+        statistik.add(Tema.statTile("Total pendapatan", lblPendapatan));
 
         RoundButton btnHapus = new RoundButton("Hapus Pesanan", MERAH, Color.WHITE);
         btnHapus.addActionListener(e -> hapusPesananTerpilih());
 
-        JPanel kananPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        JPanel kananPanel = new JPanel(new java.awt.GridBagLayout());
         kananPanel.setOpaque(false);
+        kananPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 3));
         kananPanel.add(btnHapus);
 
         bawah.add(statistik, BorderLayout.WEST);
         bawah.add(kananPanel, BorderLayout.EAST);
         return bawah;
-    }
-
-    private JPanel buatChip(String judul, JLabel nilai) {
-        RoundedPanel chip = new RoundedPanel(new BorderLayout(10, 0), 14, Color.WHITE, GARIS);
-        chip.setBorder(BorderFactory.createEmptyBorder(7, 14, 7, 14));
-        JLabel lblJudul = new JLabel(judul);
-        lblJudul.setFont(new Font(FONT, Font.PLAIN, 12));
-        lblJudul.setForeground(TEKS_ABU);
-        nilai.setFont(new Font(FONT, Font.BOLD, 15));
-        nilai.setForeground(HIJAU_TUA);
-        chip.add(lblJudul, BorderLayout.WEST);
-        chip.add(nilai, BorderLayout.CENTER);
-        return chip;
     }
 
     // ------------------------------------------------------------------
@@ -375,9 +332,9 @@ public class PanelPemesanan extends JPanel {
             tambahkanKeTabel(pesanan);
             perbaruiRingkasan();
 
-            tampilkanInfo("Pemesanan Berhasil",
-                    "<html><b>Pesanan berhasil dibuat!</b><br><br>"
-                            + "Kode: " + pesanan.getKode() + "<br>"
+            tampilkanSukses("Pemesanan Berhasil",
+                    "<html>Pesanan kamu sudah tercatat.<br><br>"
+                            + "Kode: <b>" + pesanan.getKode() + "</b><br>"
                             + "Kategori: " + pesanan.getTiket().getNamaKategori() + "<br>"
                             + "Jumlah: " + pesanan.getJumlah() + " tiket<br>"
                             + "Total: <b>" + FormatUtil.rupiah(pesanan.getTotal()) + "</b></html>");
@@ -437,14 +394,18 @@ public class PanelPemesanan extends JPanel {
         tampilkanPesan(judul, pesan, JOptionPane.INFORMATION_MESSAGE);
     }
 
-    /** Menampilkan dialog pesan. Dibuat protected agar mudah diganti saat menguji tampilan. */
-    protected void tampilkanPesan(String judul, String pesan, int jenis) {
-        JOptionPane.showMessageDialog(this, pesan, judul, jenis);
+    /** Dialog berhasil (ikon centang). Memakai PLAIN_MESSAGE sebagai penanda jenis "berhasil". */
+    private void tampilkanSukses(String judul, String pesan) {
+        tampilkanPesan(judul, pesan, JOptionPane.PLAIN_MESSAGE);
     }
 
-    /** Dialog konfirmasi Ya/Tidak. @return true jika pengguna memilih Ya */
+    /** Menampilkan dialog pesan. Dibuat protected agar mudah diganti saat menguji tampilan. */
+    protected void tampilkanPesan(String judul, String pesan, int jenis) {
+        DialogModern.tampil(this, judul, pesan, jenis);
+    }
+
+    /** Dialog konfirmasi hapus. @return true jika pengguna memilih Ya */
     protected boolean konfirmasi(String judul, String pesan) {
-        return JOptionPane.showConfirmDialog(this, pesan, judul,
-                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.YES_OPTION;
+        return DialogModern.konfirmasi(this, judul, pesan, "Ya, Hapus", MERAH);
     }
 }

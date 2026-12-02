@@ -4,11 +4,13 @@ import javax.swing.BorderFactory;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
 
-/** Renderer sel tabel: baris belang halus, teks diberi jarak, dan header berwarna hijau muda. */
+/**
+ * Renderer sel tabel: header bersih (teks abu tebal dengan garis bawah tipis), baris putih
+ * yang menyala halus saat kursor lewat, dan teks diberi jarak lega.
+ */
 public class TabelRenderer extends DefaultTableCellRenderer {
 
     private static final long serialVersionUID = 1L;
@@ -29,15 +31,24 @@ public class TabelRenderer extends DefaultTableCellRenderer {
     public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
                                                    boolean focus, int row, int column) {
         super.getTableCellRendererComponent(table, value, selected, false, row, column);
-        setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
         if (header) {
-            setBackground(Tema.HIJAU_MUDA);
-            setForeground(Tema.HIJAU_TUA);
-            setFont(Tema.font(Font.BOLD, 13));
+            setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.GARIS),
+                    BorderFactory.createEmptyBorder(0, 14, 0, 14)));
+            setBackground(Tema.PUTIH);
+            setForeground(Tema.TEKS_ABU);
+            setFont(Tema.font(Font.BOLD, 12));
             setHorizontalAlignment(column >= kolomKananMulai ? SwingConstants.RIGHT : SwingConstants.LEFT);
-        } else if (!selected) {
-            setBackground(row % 2 == 0 ? Color.WHITE : new Color(0xF8FAF6));
-            setForeground(Color.BLACK);
+        } else {
+            setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 14));
+            if (selected) {
+                setForeground(Tema.HIJAU_TUA);
+            } else {
+                Object h = table.getClientProperty("hoverRow");
+                boolean disorot = h instanceof Integer && (Integer) h == row;
+                setBackground(disorot ? Tema.campur(Tema.HIJAU_MUDA, Tema.PUTIH, 0.5f) : Tema.PUTIH);
+                setForeground(Tema.TEKS);
+            }
         }
         return this;
     }

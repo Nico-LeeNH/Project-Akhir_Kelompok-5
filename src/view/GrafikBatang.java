@@ -3,7 +3,6 @@ package view;
 import util.FormatUtil;
 
 import javax.swing.JPanel;
-import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -61,30 +60,33 @@ public class GrafikBatang extends JPanel {
         for (String l : label) {
             lebarLabel = Math.max(lebarLabel, fl.stringWidth(l));
         }
-        lebarLabel += 14;
-        int lebarNilai = g2.getFontMetrics(fontNilai).stringWidth(FormatUtil.rupiah(maks)) + 14;
+        lebarLabel += 18;
+        int lebarNilai = g2.getFontMetrics(fontNilai).stringWidth(FormatUtil.rupiah(maks)) + 18;
         int areaBatang = Math.max(40, getWidth() - lebarLabel - lebarNilai);
 
         int n = label.size();
         int tinggiBaris = Math.min(56, (getHeight() - 8) / Math.max(1, n));
-        int tinggiBatang = Math.min(26, tinggiBaris - 14);
+        int tinggiBatang = Math.min(18, tinggiBaris - 16);
         for (int i = 0; i < n; i++) {
             int y = 4 + i * tinggiBaris + (tinggiBaris - tinggiBatang) / 2;
-            g2.setFont(fontLabel);
-            g2.setColor(Color.DARK_GRAY);
-            g2.drawString(label.get(i), 0, y + (tinggiBatang + fl.getAscent() - fl.getDescent()) / 2);
+            int tengahTeks = y + (tinggiBatang + fl.getAscent() - fl.getDescent()) / 2;
 
+            g2.setFont(fontLabel);
+            g2.setColor(Tema.TEKS);
+            g2.drawString(label.get(i), 0, tengahTeks);
+
+            // Jalur latar berbentuk pil, lalu batang nilai di atasnya.
             int panjang = (int) ((long) areaBatang * nilai.get(i) / maks);
             g2.setColor(Tema.HIJAU_MUDA);
-            g2.fillRoundRect(lebarLabel, y, areaBatang, tinggiBatang, 10, 10);
+            g2.fillRoundRect(lebarLabel, y, areaBatang, tinggiBatang, tinggiBatang, tinggiBatang);
             if (panjang > 0) {
                 g2.setColor(Tema.HIJAU);
-                g2.fillRoundRect(lebarLabel, y, Math.max(panjang, 10), tinggiBatang, 10, 10);
+                int p = Math.max(panjang, tinggiBatang);
+                g2.fillRoundRect(lebarLabel, y, p, tinggiBatang, tinggiBatang, tinggiBatang);
             }
             g2.setFont(fontNilai);
             g2.setColor(Tema.HIJAU_TUA);
-            g2.drawString(FormatUtil.rupiah(nilai.get(i)), lebarLabel + areaBatang + 10,
-                    y + (tinggiBatang + fl.getAscent() - fl.getDescent()) / 2);
+            g2.drawString(FormatUtil.rupiah(nilai.get(i)), lebarLabel + areaBatang + 12, tengahTeks);
         }
         g2.dispose();
     }
