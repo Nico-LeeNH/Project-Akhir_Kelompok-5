@@ -1,8 +1,9 @@
 #!/bin/bash
-# Mengompilasi semua source lalu menjalankan aplikasi.
+# Mengompilasi semua source (backend + frontend) ke folder bin lalu menjalankan aplikasi.
+# Driver MySQL (lib/*.jar) ikut dipakai jika ada.
 set -e
 cd "$(dirname "$0")"
-rm -rf out
-mkdir out
-javac -encoding UTF-8 -d out $(find src -name "*.java")
-java -cp out Main
+rm -rf bin
+mkdir bin
+javac -encoding UTF-8 -cp "lib/*" -d bin $(find src/main/java -name "*.java")
+java -cp "bin:lib/*" frontend.Main

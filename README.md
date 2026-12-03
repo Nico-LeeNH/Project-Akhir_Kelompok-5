@@ -57,45 +57,76 @@ Daftar lengkap: `01`-`05` pratinjau harga tiap kategori, `06`-`08` validasi inpu
 
 ```
 TiketKebunBinatang/
+├── .github/workflows/build.yml           Cek kompilasi + pengujian otomatis (GitHub Actions)
+├── .vscode/settings.json                 Pengaturan VS Code (source path, folder bin, lib)
+├── bin/                                  Hasil kompilasi (dibuat otomatis)
+├── config/database.properties            Pengaturan koneksi MySQL (host, user, password)
+├── database/schema.sql                   Skema tabel MySQL (dokumentasi / pembuatan manual)
+├── lib/                                  Driver JDBC MySQL (mysql-connector-j-*.jar)
 ├── src/
-│   ├── Main.java                         Titik masuk aplikasi
-│   ├── model/                            Data dan aturan (inti OOP)
-│   │   ├── HargaTiket.java               INTERFACE
-│   │   ├── Tiket.java                    ABSTRACT CLASS (tiket)
-│   │   ├── TiketDewasa / TiketAnak / TiketPelajar / TiketRombongan / TiketWisatawanAsing   subclass
-│   │   ├── Pesanan.java                  data satu transaksi
-│   │   ├── RingkasanKategori.java        data statistik satu kategori
-│   │   ├── Satwa.java                    ABSTRACT CLASS (satwa)
-│   │   └── Mamalia / Burung / Reptil     subclass Satwa
-│   ├── controller/                       Logika bisnis
-│   │   ├── PemesananController.java      validasi, simpan, ringkasan, statistik
-│   │   ├── PemesananException.java       exception untuk input tidak valid
-│   │   └── KatalogController.java        daftar satwa, pencarian, filter
-│   ├── view/                             Tampilan (Swing)
-│   │   ├── MainFrame.java                Jendela aplikasi (pembungkus)
-│   │   ├── MainPanel.java                Header, menu navigasi, dan CardLayout
-│   │   ├── PanelPemesanan.java           Halaman 1: form, tabel riwayat
-│   │   ├── PanelKatalog.java             Halaman 2: katalog satwa
-│   │   ├── PanelStatistik.java           Halaman 3: statistik penjualan
-│   │   ├── GrafikBatang.java             Grafik batang (Graphics2D)
-│   │   ├── Tema.java                     Warna, font, kartu bersama
-│   │   ├── TabelRenderer.java            Gaya sel tabel
-│   │   ├── RoundedPanel.java             Panel "kartu" bersudut membulat
-│   │   └── RoundButton.java              Tombol datar bersudut membulat
-│   └── util/
-│       └── FormatUtil.java               Format rupiah
-├── test/UjiLogika.java                   Pengujian otomatis logika
+│   ├── main/java/
+│   │   ├── backend/                      Semua yang ada "di belakang layar" (tanpa GUI)
+│   │   │   ├── database/                 Penyimpanan data
+│   │   │   │   ├── KoneksiDB.java                  koneksi MySQL + membuat database/tabel otomatis
+│   │   │   │   ├── PesananRepository.java          INTERFACE penyimpanan pesanan
+│   │   │   │   ├── PesananDatabaseRepository.java  implementasi MySQL (JDBC, PreparedStatement)
+│   │   │   │   ├── PesananMemoriRepository.java    implementasi memori (cadangan tanpa database)
+│   │   │   │   └── PenyimpananException.java       galat baca/tulis penyimpanan
+│   │   │   ├── model/                    Data dan aturan (inti OOP)
+│   │   │   │   ├── HargaTiket.java       INTERFACE
+│   │   │   │   ├── Tiket.java            ABSTRACT CLASS (tiket)
+│   │   │   │   ├── TiketDewasa / TiketAnak / TiketPelajar / TiketRombongan / TiketWisatawanAsing   subclass
+│   │   │   │   ├── Pesanan.java          data satu transaksi
+│   │   │   │   ├── RingkasanKategori.java  data statistik satu kategori
+│   │   │   │   ├── Satwa.java            ABSTRACT CLASS (satwa)
+│   │   │   │   └── Mamalia / Burung / Reptil   subclass Satwa
+│   │   │   ├── controller/               Logika bisnis
+│   │   │   │   ├── PemesananController.java  validasi, simpan lewat repository, ringkasan, statistik
+│   │   │   │   ├── PemesananException.java   exception untuk input tidak valid
+│   │   │   │   └── KatalogController.java    daftar satwa, pencarian, filter
+│   │   │   └── util/
+│   │   │       └── FormatUtil.java       Format rupiah
+│   │   └── frontend/                     Tampilan (Swing)
+│   │       ├── Main.java                 Titik masuk: sambung database, lalu buka jendela
+│   │       ├── MainFrame.java            Jendela aplikasi (pembungkus)
+│   │       ├── MainPanel.java            Header, menu navigasi, dan CardLayout
+│   │       ├── page/                     Halaman
+│   │       │   ├── PanelPemesanan.java   Halaman 1: form, tabel riwayat
+│   │       │   ├── PanelKatalog.java     Halaman 2: katalog satwa
+│   │       │   └── PanelStatistik.java   Halaman 3: statistik penjualan
+│   │       ├── component/                Komponen tampilan yang dipakai ulang
+│   │       │   ├── RoundButton / RoundedPanel / InputField
+│   │       │   ├── GrafikBatang.java     Grafik batang (Graphics2D)
+│   │       │   ├── TabelRenderer.java    Gaya sel tabel
+│   │       │   ├── DialogModern.java     Dialog pesan dan konfirmasi
+│   │       │   └── KomponenModern.java   Combo box, spinner, scrollbar bergaya modern
+│   │       └── theme/
+│   │           └── Tema.java             Warna, font, kartu bersama
+│   └── test/java/UjiLogika.java          Pengujian otomatis logika
 ├── screenshots/                          Tangkapan layar aplikasi
 ├── laporan/                              Laporan project (Word)
 ├── jalankan.sh / jalankan.bat            Skrip kompilasi + menjalankan
 └── README.md
 ```
 
-Program dipisah menjadi tiga lapisan agar rapi dan mudah dirawat:
+Alur data: `frontend (page)` → `backend/controller` → `backend/database (repository)` → MySQL.
+Controller hanya mengenal interface `PesananRepository`, jadi penyimpanan bisa diganti tanpa mengubah logika.
 
-- **model**: menyimpan data dan aturan harga. Tidak tahu apa pun tentang GUI.
-- **controller**: menerima input dari GUI, memvalidasi, lalu memanggil model.
-- **view**: hanya mengurus tampilan dan menangkap klik pengguna.
+- **backend/model**: menyimpan data dan aturan harga. Tidak tahu apa pun tentang GUI maupun database.
+- **backend/controller**: menerima input dari GUI, memvalidasi, lalu memanggil model dan repository.
+- **backend/database**: membaca dan menulis pesanan ke MySQL lewat JDBC.
+- **frontend**: hanya mengurus tampilan dan menangkap klik pengguna.
+
+### Database MySQL
+
+1. Pasang MySQL dan jalankan servernya.
+2. Letakkan `mysql-connector-j-8.2.0.jar` (atau versi lain) di folder `lib/`.
+3. Sesuaikan `config/database.properties` (host, port, user, password).
+4. Jalankan aplikasi. Database `kebun_binatang` dan tabel `pesanan` dibuat otomatis (skemanya ada di `database/schema.sql`).
+
+Pesanan yang sudah dibuat akan dimuat kembali saat aplikasi dibuka lagi, dan kode pesanan melanjutkan nomor terakhir.
+Jika MySQL belum menyala atau driver belum ada, aplikasi tetap berjalan dengan penyimpanan sementara di memori
+dan menampilkan peringatan. Judul jendela menunjukkan penyimpanan yang sedang dipakai.
 
 ---
 
@@ -278,35 +309,35 @@ MainFrame ──berisi──▶ MainPanel ──memakai──▶ PemesananContro
 
 ```bash
 # dari folder proyek (TiketKebunBinatang)
-mkdir out
-javac -encoding UTF-8 -d out $(find src -name "*.java")     # Linux / macOS
-java -cp out Main
+mkdir bin
+javac -encoding UTF-8 -cp "lib/*" -d bin $(find src/main/java -name "*.java")     # Linux / macOS
+java -cp "bin:lib/*" frontend.Main
 ```
 
 Windows (Command Prompt):
 
 ```bat
-mkdir out
-dir /s /b src\*.java > sources.txt
-javac -encoding UTF-8 -d out @sources.txt
-java -cp out Main
+mkdir bin
+dir /s /b src\main\java\*.java > sources.txt
+javac -encoding UTF-8 -cp "lib/*" -d bin @sources.txt
+java -cp "bin;lib/*" frontend.Main
 ```
 
 ### Opsi C: lewat IDE (IntelliJ IDEA / Eclipse / NetBeans)
 
-Buat proyek Java baru, jadikan folder `src` sebagai source folder, lalu jalankan `Main.java`.
+Buat proyek Java baru, jadikan `src/main/java` sebagai source folder (dan `src/test/java` sebagai test folder), lalu jalankan `frontend.Main`.
 
 ---
 
 ## 7. Pengujian
 
-Logika program diuji dengan **53 pengecekan otomatis** di `test/UjiLogika.java` (tanpa library tambahan): perhitungan tiap kategori termasuk batas diskon rombongan di 9 dan 10 tiket, semua aturan validasi, pembuatan kode pesanan, penghapusan, ringkasan, statistik per kategori, kategori terlaris, pencarian dan filter katalog satwa, serta polymorphism pada `Satwa`. Seluruhnya lulus.
+Logika program diuji dengan **60 pengecekan otomatis** di `src/test/java/UjiLogika.java` (tanpa library tambahan): perhitungan tiap kategori termasuk batas diskon rombongan di 9 dan 10 tiket, semua aturan validasi, pembuatan kode pesanan, penghapusan, ringkasan, statistik per kategori, kategori terlaris, pencarian dan filter katalog satwa, polymorphism pada `Satwa`, serta lapisan penyimpanan (data lama dimuat dan nomor kode dilanjutkan). Seluruhnya lulus.
 
 ```bash
-mkdir -p out testout
-javac -encoding UTF-8 -d out $(find src -name "*.java")
-javac -encoding UTF-8 -cp out -d testout test/UjiLogika.java
-java -cp out:testout UjiLogika          # Windows: gunakan ; sebagai ganti :
+mkdir -p bin testbin
+javac -encoding UTF-8 -d bin $(find src/main/java -name "*.java")
+javac -encoding UTF-8 -cp bin -d testbin src/test/java/UjiLogika.java
+java -cp bin:testbin UjiLogika          # Windows: gunakan ; sebagai ganti :
 ```
 
 Tampilan GUI diperiksa lewat skenario pada laporan (pratinjau tiap kategori, validasi, pesan, hapus, reset, katalog satwa, dan statistik).

@@ -1,13 +1,12 @@
 import controller.KatalogController;
 import controller.PemesananController;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import view.MainFrame;
 import view.MainPanel;
 import view.PanelKatalog;
 import view.PanelPemesanan;
 import view.PanelStatistik;
-
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 /**
  * Titik masuk aplikasi Pemesanan Tiket Kebun Binatang.

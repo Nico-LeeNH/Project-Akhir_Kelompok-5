@@ -1,0 +1,21 @@
+name: Build
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Kompilasi
+        run: |
+          mkdir -p bin testbin
+          javac -encoding UTF-8 -cp "lib/*" -d bin $(find src/main/java -name "*.java")
+      - name: Uji logika
+        run: |
+          javac -encoding UTF-8 -cp bin -d testbin src/test/java/UjiLogika.java
+          java -cp bin:testbin UjiLogika
