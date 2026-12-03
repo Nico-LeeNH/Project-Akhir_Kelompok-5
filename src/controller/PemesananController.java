@@ -20,8 +20,10 @@ import java.util.List;
 /**
  * Pengendali logika bisnis pemesanan tiket.
  *
- * GUI (package view) tidak menghitung apa pun sendiri; semua validasi, penyimpanan
- * pesanan, dan perhitungan ringkasan dilakukan di sini. Pembagian ini membuat kode
+ * GUI (package view) tidak menghitung apa pun sendiri; semua validasi,
+ * penyimpanan
+ * pesanan, dan perhitungan ringkasan dilakukan di sini. Pembagian ini membuat
+ * kode
  * rapi dan logikanya mudah diuji tanpa membuka jendela.
  */
 public class PemesananController {
@@ -30,8 +32,8 @@ public class PemesananController {
     public static final int MAKS_PANJANG_NAMA = 50;
     public static final String POLA_TANGGAL = "dd-MM-yyyy";
 
-    private static final DateTimeFormatter FORMAT_TANGGAL =
-            DateTimeFormatter.ofPattern("dd-MM-uuuu").withResolverStyle(ResolverStyle.STRICT);
+    private static final DateTimeFormatter FORMAT_TANGGAL = DateTimeFormatter.ofPattern("dd-MM-uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
 
     private final List<HargaTiket> daftarKategori = new ArrayList<>();
     private final List<Pesanan> daftarPesanan = new ArrayList<>();
@@ -57,25 +59,17 @@ public class PemesananController {
     }
 
     /**
-     * Menghitung total harga tanpa menyimpan pesanan (dipakai untuk pratinjau di GUI).
-     * Method ini tidak tahu kategori apa yang dipilih; objek tiketlah yang menentukan hasilnya.
+     * Menghitung total harga tanpa menyimpan pesanan (dipakai untuk pratinjau di
+     * GUI).
+     * Method ini tidak tahu kategori apa yang dipilih; objek tiketlah yang
+     * menentukan hasilnya.
      */
     public int hitungTotal(HargaTiket tiket, int jumlah) {
         return tiket.hitungHarga(jumlah);
     }
 
-    /**
-     * Memvalidasi input lalu menyimpan pesanan baru.
-     *
-     * @param namaPemesan  nama pemesan (wajib diisi, maks. {@value #MAKS_PANJANG_NAMA} karakter)
-     * @param tanggalTeks  tanggal kunjungan berformat dd-MM-yyyy, tidak boleh sudah lewat
-     * @param tiket        kategori tiket yang dipilih
-     * @param jumlah       jumlah tiket, 1 sampai {@value #MAKS_JUMLAH_TIKET}
-     * @return pesanan yang berhasil dibuat
-     * @throws PemesananException jika ada input yang tidak valid
-     */
     public Pesanan buatPesanan(String namaPemesan, String tanggalTeks,
-                               HargaTiket tiket, int jumlah) throws PemesananException {
+            HargaTiket tiket, int jumlah) throws PemesananException {
         String nama = namaPemesan == null ? "" : namaPemesan.trim();
         if (nama.isEmpty()) {
             throw new PemesananException("Nama pemesan wajib diisi.");
@@ -103,16 +97,10 @@ public class PemesananController {
         return pesanan;
     }
 
-    /**
-     * Menghapus pesanan berdasarkan kode.
-     *
-     * @return true jika pesanan ditemukan dan dihapus
-     */
     public boolean hapusPesanan(String kode) {
         return daftarPesanan.removeIf(p -> p.getKode().equals(kode));
     }
 
-    /** @return total uang dari seluruh pesanan */
     public int getTotalPendapatan() {
         int total = 0;
         for (Pesanan p : daftarPesanan) {
@@ -121,7 +109,6 @@ public class PemesananController {
         return total;
     }
 
-    /** @return banyak tiket dari seluruh pesanan */
     public int getTotalTiket() {
         int total = 0;
         for (Pesanan p : daftarPesanan) {
@@ -132,7 +119,6 @@ public class PemesananController {
 
     /**
      * Menghitung ringkasan penjualan untuk setiap kategori tiket (termasuk yang belum terjual).
-     * Urutannya sama dengan {@link #getDaftarKategori()}.
      */
     public List<RingkasanKategori> getRingkasanPerKategori() {
         List<RingkasanKategori> hasil = new ArrayList<>();
@@ -152,7 +138,10 @@ public class PemesananController {
         return hasil;
     }
 
-    /** @return ringkasan kategori dengan tiket terjual terbanyak, atau null jika belum ada penjualan */
+    /**
+     * ringkasan kategori dengan tiket terjual terbanyak, atau null jika
+     *         belum ada penjualan
+     */
     public RingkasanKategori getKategoriTerlaris() {
         RingkasanKategori terlaris = null;
         for (RingkasanKategori r : getRingkasanPerKategori()) {
@@ -163,7 +152,9 @@ public class PemesananController {
         return terlaris;
     }
 
-    /** Mengubah teks dd-MM-yyyy menjadi LocalDate, atau melempar PemesananException. */
+    /**
+     * Mengubah teks dd-MM-yyyy menjadi LocalDate, atau melempar PemesananException.
+     */
     public static LocalDate parseTanggal(String teks) throws PemesananException {
         if (teks == null || teks.isBlank()) {
             throw new PemesananException("Tanggal kunjungan wajib diisi (format " + POLA_TANGGAL + ").");
