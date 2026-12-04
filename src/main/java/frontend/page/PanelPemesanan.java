@@ -28,6 +28,8 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
+import javax.swing.plaf.basic.BasicHTML;
+import javax.swing.text.View;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
@@ -71,7 +73,21 @@ public class PanelPemesanan extends JPanel {
 
     // Komponen hasil perhitungan
     private final JLabel lblHargaSatuan = new JLabel();
-    private final JLabel lblKeterangan = new JLabel();
+    // Keterangan diskon: tinggi dihitung dari isi teks (bisa 1 atau 2 baris) agar tidak terpotong.
+    private final JLabel lblKeterangan = new JLabel() {
+        @Override
+        public Dimension getPreferredSize() {
+            Object html = getClientProperty(BasicHTML.propertyKey);
+            if (!(html instanceof View)) {
+                return super.getPreferredSize();
+            }
+            int lebar = getWidth() > 0 ? getWidth() : 300;
+            View tampilan = (View) html;
+            tampilan.setSize(lebar, 0);
+            int tinggi = (int) Math.ceil(tampilan.getPreferredSpan(View.Y_AXIS));
+            return new Dimension(300, Math.max(tinggi, getFontMetrics(getFont()).getHeight()));
+        }
+    };
     private final JLabel lblTotal = new JLabel();
 
     // Komponen tabel dan ringkasan
@@ -183,7 +199,6 @@ public class PanelPemesanan extends JPanel {
         lblKeterangan.setFont(new Font(FONT, Font.PLAIN, 12));
         lblKeterangan.setForeground(TEKS_ABU);
         lblKeterangan.setVerticalAlignment(SwingConstants.TOP);
-        lblKeterangan.setPreferredSize(new Dimension(300, 36));
         JLabel lblTotalJudul = new JLabel("Total pembayaran");
         lblTotalJudul.setFont(new Font(FONT, Font.PLAIN, 12));
         lblTotalJudul.setForeground(TEKS_ABU);

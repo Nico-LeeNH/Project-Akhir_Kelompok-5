@@ -18,6 +18,6 @@ public class TiketPelajar extends Tiket {
 
     @Override
     public String getKeteranganDiskon(int jumlah) {
-        return "Diskon " + PERSEN_DISKON + "% (tunjukkan kartu pelajar / KTM saat masuk).";
+        return "Diskon " + PERSEN_DISKON + "% (tunjukkan kartu pelajar / KTM).";
     }
 }
