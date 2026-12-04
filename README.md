@@ -43,7 +43,7 @@ Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**
 
 ## 2. Screenshot
 
-Tangkapan layar aplikasi saat dijalankan. Judul jendela menampilkan `Penyimpanan: Memori`, artinya aplikasi dijalankan tanpa MySQL dan data pesanan disimpan sementara di memori.
+Tangkapan layar aplikasi saat dijalankan. Data pesanan disimpan sementara di memori, sehingga hilang saat aplikasi ditutup.
 
 **1. Tampilan awal halaman Pemesanan**
 Form masih kosong, kategori Dewasa, harga Rp 50.000 per orang.
@@ -58,32 +58,32 @@ Form masih kosong, kategori Dewasa, harga Rp 50.000 per orang.
 **3. Pratinjau harga kategori Rombongan**
 10 tiket Rombongan mendapat diskon 15%, total Rp 382.500. Pemanggilan hitung harga sama dengan kategori lain, tetapi hasilnya berbeda (polymorphism).
 
-![Pratinjau Rombongan](screenshots/03-pratinjau-rombongan-diskon.png)
+![Pratinjau Rombongan](screenshots/04-pratinjau-rombongan-diskon.png)
 
 **4. Validasi input**
 Klik Pesan Tiket dengan nama kosong, muncul pesan "Nama pemesan wajib diisi."
 
-![Error nama kosong](screenshots/04-error-nama-kosong.png)
+![Error nama kosong](screenshots/06-error-nama-kosong.png)
 
 **5. Riwayat pesanan dan ringkasan**
 Tiga pesanan masuk ke tabel: 3 pesanan, 15 tiket, total pendapatan Rp 602.500.
 
-![Riwayat dan ringkasan](screenshots/05-riwayat-dan-ringkasan.png)
+![Riwayat dan ringkasan](screenshots/11-riwayat-dan-ringkasan.png)
 
 **6. Konfirmasi hapus**
 Dialog konfirmasi muncul sebelum pesanan KBH-001 dihapus.
 
-![Konfirmasi hapus](screenshots/06-konfirmasi-hapus.png)
+![Konfirmasi hapus](screenshots/13-konfirmasi-hapus.png)
 
 **7. Katalog Satwa**
 Elang Jawa dipilih, ciri kelompok dan jadwal makan tampil sesuai kelompoknya (Burung).
 
-![Katalog satwa](screenshots/07-katalog-detail.png)
+![Katalog satwa](screenshots/18-katalog-detail-burung.png)
 
 **8. Statistik penjualan**
 Pendapatan per kategori dalam tabel dan grafik, kategori terlaris Rombongan, total Rp 602.500.
 
-![Statistik](screenshots/08-statistik-terisi.png)
+![Statistik](screenshots/23-statistik-terisi.png)
 
 ---
 
@@ -92,19 +92,16 @@ Pendapatan per kategori dalam tabel dan grafik, kategori terlaris Rombongan, tot
 ```
 Project-Akhir_Kelompok-5/
 ├── .github/workflows/build.yml           Cek kompilasi + pengujian otomatis (GitHub Actions)
-├── .vscode/settings.json                 Pengaturan VS Code (source path, folder bin, lib)
-├── bin/                                  Hasil kompilasi (dibuat otomatis)
-├── config/database.properties            Pengaturan koneksi MySQL (host, user, password)
-├── database/schema.sql                   Skema tabel MySQL (dokumentasi / pembuatan manual)
-├── lib/                                  Driver JDBC MySQL (mysql-connector-j-*.jar)
+├── .vscode/
+│   ├── settings.json                     Pengaturan VS Code (source path, folder bin)
+│   └── launch.json                       Konfigurasi tombol Run (aplikasi dan pengujian)
+├── bin/                                  Hasil kompilasi (dibuat otomatis, tidak masuk git)
 ├── src/
 │   ├── main/java/
 │   │   ├── backend/                      Semua yang ada "di belakang layar" (tanpa GUI)
-│   │   │   ├── database/                 Penyimpanan data
-│   │   │   │   ├── KoneksiDB.java                  koneksi MySQL + membuat database/tabel otomatis
+│   │   │   ├── repository/               Penyimpanan data
 │   │   │   │   ├── PesananRepository.java          INTERFACE penyimpanan pesanan
-│   │   │   │   ├── PesananDatabaseRepository.java  implementasi MySQL (JDBC, PreparedStatement)
-│   │   │   │   ├── PesananMemoriRepository.java    implementasi memori (cadangan tanpa database)
+│   │   │   │   ├── PesananMemoriRepository.java    implementasi penyimpanan di memori
 │   │   │   │   └── PenyimpananException.java       galat baca/tulis penyimpanan
 │   │   │   ├── model/                    Data dan aturan (inti OOP)
 │   │   │   │   ├── HargaTiket.java       INTERFACE
@@ -121,7 +118,7 @@ Project-Akhir_Kelompok-5/
 │   │   │   └── util/
 │   │   │       └── FormatUtil.java       Format rupiah
 │   │   └── frontend/                     Tampilan (Swing)
-│   │       ├── Main.java                 Titik masuk: sambung database, lalu buka jendela
+│   │       ├── Main.java                 Titik masuk: buat penyimpanan memori, lalu buka jendela
 │   │       ├── MainFrame.java            Jendela aplikasi (pembungkus)
 │   │       ├── MainPanel.java            Header, menu navigasi, dan CardLayout
 │   │       ├── page/                     Halaman
@@ -137,19 +134,22 @@ Project-Akhir_Kelompok-5/
 │   │       └── theme/
 │   │           └── Tema.java             Warna, font, kartu bersama
 │   └── test/java/UjiLogika.java          Pengujian otomatis logika
-├── screenshots/                          Tangkapan layar aplikasi
+├── screenshots/                          Tangkapan layar aplikasi dan diagram kelas
 ├── laporan/                              Laporan project (Word)
+├── jalankan.bat                          Kompilasi + jalankan aplikasi (Windows)
+├── jalankan.sh                           Kompilasi + jalankan aplikasi (Linux/Mac)
 └── README.md
 ```
 
-Alur data: `frontend (page)` → `backend/controller` → `backend/database (repository)` → MySQL.
-Controller hanya mengenal interface `PesananRepository`, jadi penyimpanan bisa diganti tanpa mengubah logika.
+Alur data: `frontend (page)` → `backend/controller` → `backend/repository`.
+Controller hanya mengenal interface `PesananRepository`, jadi penyimpanan bisa diganti (misalnya ke database) tanpa mengubah logika.
 
-- **backend/model**: menyimpan data dan aturan harga. Tidak tahu apa pun tentang GUI maupun database.
+- **backend/model**: menyimpan data dan aturan harga. Tidak tahu apa pun tentang GUI maupun penyimpanan.
 - **backend/controller**: menerima input dari GUI, memvalidasi, lalu memanggil model dan repository.
-- **backend/database**: membaca dan menulis pesanan ke MySQL lewat JDBC.
+- **backend/repository**: menyimpan dan membaca pesanan. Saat ini implementasinya `PesananMemoriRepository` (data di memori, hilang saat aplikasi ditutup).
 - **frontend**: hanya mengurus tampilan dan menangkap klik pengguna.
 
+---
 
 ## 4. Penerapan Konsep OOP
 
@@ -264,30 +264,9 @@ lblJadwal.setText(html(s.getJadwalMakan()));
 
 ### Diagram kelas
 
-```
-                 <<interface>>
-                  HargaTiket
-                      ▲
-                      │ implements
-               <<abstract>> Tiket
-                      ▲
-                      │ extends
-   ┌───────────┬──────┴─────┬──────────────┬──────────────────┐
-TiketDewasa  TiketAnak  TiketPelajar  TiketRombongan  TiketWisatawanAsing
+Diagram kelas lengkap (tiket, pesanan, controller, dan katalog satwa):
 
-Pesanan ──memegang──▶ HargaTiket          PemesananController ──mengelola──▶ Pesanan
-MainFrame ──berisi──▶ MainPanel ──berisi──▶ PanelPemesanan ──memakai──▶ PemesananController
-```
-
-### Diagram kelas (katalog satwa)
-
-```
-                <<abstract>> Satwa  ◀──mengelola── KatalogController
-                      ▲
-                      │ extends
-        ┌─────────────┼─────────────┐
-     Mamalia        Burung        Reptil
-```
+![Diagram kelas](screenshots/Diagram%20Kelas.drawio.png)
 
 ---
 
@@ -314,3 +293,40 @@ MainFrame ──berisi──▶ MainPanel ──berisi──▶ PanelPemesanan �
 | Nama pemesan | Wajib diisi, maksimal 50 karakter |
 | Tanggal kunjungan | Format `dd-MM-yyyy`, tanggal harus ada di kalender, tidak boleh sebelum hari ini |
 | Jumlah tiket | 1 sampai 100 |
+
+---
+
+## 6. Cara Menjalankan
+
+**Kebutuhan:** JDK 17 atau lebih baru (bukan hanya JRE). Cek dengan `javac -version`.
+
+**Cara cepat**
+
+- Windows: klik dua kali `jalankan.bat` (atau jalankan di terminal).
+- Linux/Mac: `chmod +x jalankan.sh` lalu `./jalankan.sh`.
+
+**Manual lewat terminal** (di folder project)
+
+Windows:
+```
+mkdir bin
+dir /s /b src\main\java\*.java > sources.txt
+javac -encoding UTF-8 -d bin @sources.txt
+java -cp bin frontend.Main
+```
+
+Linux/Mac:
+```
+mkdir -p bin
+javac -encoding UTF-8 -d bin $(find src/main/java -name "*.java")
+java -cp bin frontend.Main
+```
+
+**Lewat VS Code:** pasang *Extension Pack for Java*, buka folder project, lalu pilih **Run and Debug** → **Jalankan Aplikasi** (kelas utama `frontend.Main`).
+
+**Menjalankan pengujian logika**
+```
+javac -encoding UTF-8 -cp bin -d testbin src/test/java/UjiLogika.java
+java -cp bin:testbin UjiLogika
+```
+(di Windows, pakai `;` sebagai pengganti `:` pada `-cp`).

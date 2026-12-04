@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Jalankan Aplikasi",
+            "request": "launch",
+            "mainClass": "frontend.Main",
+            "projectName": "TiketKebunBinatang"
+        },
+        {
+            "type": "java",
+            "name": "Uji Logika",
+            "request": "launch",
+            "mainClass": "UjiLogika",
+            "projectName": "TiketKebunBinatang"
+        }
+    ]
+}
