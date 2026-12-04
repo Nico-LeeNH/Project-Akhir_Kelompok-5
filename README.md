@@ -90,7 +90,7 @@ Pendapatan per kategori dalam tabel dan grafik, kategori terlaris Rombongan, tot
 ## 3. Struktur Proyek
 
 ```
-TiketKebunBinatang/
+Project-Akhir_Kelompok-5/
 ├── .github/workflows/build.yml           Cek kompilasi + pengujian otomatis (GitHub Actions)
 ├── .vscode/settings.json                 Pengaturan VS Code (source path, folder bin, lib)
 ├── bin/                                  Hasil kompilasi (dibuat otomatis)
@@ -332,7 +332,7 @@ MainFrame ──berisi──▶ MainPanel ──berisi──▶ PanelPemesanan �
 
 ## 6. Cara Menjalankan
 
-**Kebutuhan:** JDK 11 atau lebih baru (diuji dengan JDK 21). Tidak memerlukan library tambahan.
+**Kebutuhan:** JDK 11 atau lebih baru (diuji dengan JDK 21). Library tambahan tidak wajib. Untuk menyimpan data ke MySQL, letakkan driver JDBC (`mysql-connector-j-*.jar`) di folder `lib/`. Tanpa driver, aplikasi tetap berjalan dengan penyimpanan sementara di memori (data hilang saat aplikasi ditutup).
 
 ### Opsi A: skrip bawaan
 
@@ -342,7 +342,7 @@ MainFrame ──berisi──▶ MainPanel ──berisi──▶ PanelPemesanan �
 ### Opsi B: manual lewat terminal
 
 ```bash
-# dari folder proyek (TiketKebunBinatang)
+# dari folder proyek (Project-Akhir_Kelompok-5)
 mkdir bin
 javac -encoding UTF-8 -cp "lib/*" -d bin $(find src/main/java -name "*.java")     # Linux / macOS
 java -cp "bin:lib/*" frontend.Main
