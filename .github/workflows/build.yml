@@ -14,7 +14,7 @@ jobs:
       - name: Kompilasi
         run: |
           mkdir -p bin testbin
-          javac -encoding UTF-8 -cp "lib/*" -d bin $(find src/main/java -name "*.java")
+          javac -encoding UTF-8 -d bin $(find src/main/java -name "*.java")
       - name: Uji logika
         run: |
           javac -encoding UTF-8 -cp bin -d testbin src/test/java/UjiLogika.java

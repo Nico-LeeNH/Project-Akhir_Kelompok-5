@@ -1,4 +1,4 @@
-package backend.database;
+package backend.repository;
 
 import backend.model.HargaTiket;
 import backend.model.Pesanan;
@@ -6,7 +6,7 @@ import backend.model.Pesanan;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Penyimpanan sementara di memori: data hilang saat aplikasi ditutup. Dipakai jika database tidak tersedia. */
+/** Penyimpanan pesanan di memori: data hilang saat aplikasi ditutup. */
 public class PesananMemoriRepository implements PesananRepository {
 
     private final List<Pesanan> data = new ArrayList<>();

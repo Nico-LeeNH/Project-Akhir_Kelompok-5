@@ -1,8 +1,8 @@
 package backend.controller;
 
-import backend.database.PenyimpananException;
-import backend.database.PesananMemoriRepository;
-import backend.database.PesananRepository;
+import backend.repository.PenyimpananException;
+import backend.repository.PesananMemoriRepository;
+import backend.repository.PesananRepository;
 import backend.model.HargaTiket;
 import backend.model.Pesanan;
 import backend.model.RingkasanKategori;
@@ -46,7 +46,7 @@ public class PemesananController {
         this(new PesananMemoriRepository());
     }
 
-    /** Membuat controller dengan penyimpanan yang dipilih, misalnya database MySQL. */
+    /** Membuat controller dengan penyimpanan yang dipilih (misalnya {@link PesananMemoriRepository}). */
     public PemesananController(PesananRepository repository) {
         this.repository = repository;
         // Semua kategori disimpan sebagai tipe interface HargaTiket (POLYMORPHISM).
@@ -61,7 +61,7 @@ public class PemesananController {
         nomorUrut = repository.nomorTerakhir();
     }
 
-    /** @return nama penyimpanan yang dipakai, misalnya "MySQL" atau "Memori" */
+    /** @return nama penyimpanan yang dipakai, misalnya "Memori" */
     public String getNamaPenyimpanan() {
         return repository.getNama();
     }
@@ -121,7 +121,7 @@ public class PemesananController {
         try {
             repository.simpan(pesanan);
         } catch (PenyimpananException e) {
-            throw new PemesananException(e.getMessage() + " Periksa koneksi database.");
+            throw new PemesananException(e.getMessage());
         }
         nomorUrut++;
         daftarPesanan.add(pesanan);

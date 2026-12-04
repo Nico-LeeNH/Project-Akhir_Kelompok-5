@@ -139,7 +139,6 @@ Project-Akhir_Kelompok-5/
 │   └── test/java/UjiLogika.java          Pengujian otomatis logika
 ├── screenshots/                          Tangkapan layar aplikasi
 ├── laporan/                              Laporan project (Word)
-├── jalankan.sh / jalankan.bat            Skrip kompilasi + menjalankan
 └── README.md
 ```
 
@@ -151,18 +150,6 @@ Controller hanya mengenal interface `PesananRepository`, jadi penyimpanan bisa d
 - **backend/database**: membaca dan menulis pesanan ke MySQL lewat JDBC.
 - **frontend**: hanya mengurus tampilan dan menangkap klik pengguna.
 
-### Database MySQL
-
-1. Pasang MySQL dan jalankan servernya.
-2. Letakkan `mysql-connector-j-8.2.0.jar` (atau versi lain) di folder `lib/`.
-3. Sesuaikan `config/database.properties` (host, port, user, password).
-4. Jalankan aplikasi. Database `kebun_binatang` dan tabel `pesanan` dibuat otomatis (skemanya ada di `database/schema.sql`).
-
-Pesanan yang sudah dibuat akan dimuat kembali saat aplikasi dibuka lagi, dan kode pesanan melanjutkan nomor terakhir.
-Jika MySQL belum menyala atau driver belum ada, aplikasi tetap berjalan dengan penyimpanan sementara di memori
-dan menampilkan peringatan. Judul jendela menunjukkan penyimpanan yang sedang dipakai.
-
----
 
 ## 4. Penerapan Konsep OOP
 

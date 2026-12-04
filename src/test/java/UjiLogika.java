@@ -1,7 +1,7 @@
 import backend.controller.KatalogController;
-import backend.database.PenyimpananException;
-import backend.database.PesananMemoriRepository;
-import backend.database.PesananRepository;
+import backend.repository.PenyimpananException;
+import backend.repository.PesananMemoriRepository;
+import backend.repository.PesananRepository;
 import backend.controller.PemesananController;
 import backend.controller.PemesananException;
 import backend.model.HargaTiket;
@@ -116,7 +116,7 @@ public class UjiLogika {
         c1.hapusPesanan("KBH-001");
         sama("Hapus lewat controller juga menghapus di repository", 0, gudang.semua(c1.getDaftarKategori()).size());
 
-        // Repository tiruan yang sudah berisi data lama (seperti database yang sudah terisi)
+        // Repository tiruan yang sudah berisi data lama (seperti penyimpanan yang sudah terisi)
         PesananRepository tiruan = new PesananRepository() {
             private final java.util.List<Pesanan> isi = new java.util.ArrayList<>();
             private boolean rusak;

@@ -265,12 +265,12 @@ public class PanelPemesanan extends JPanel {
         for (int i = 0; i < KOLOM_TABEL.length; i++) {
             tabel.getColumnModel().getColumn(i).setCellRenderer(i >= 4 ? kanan : kiri);
         }
-        int[] lebar = {80, 140, 100, 140, 80, 105};
+        int[] lebar = {92, 135, 108, 140, 72, 110};
         for (int i = 0; i < lebar.length; i++) {
             tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
         }
 
-        scroll.setPreferredSize(new Dimension(620, 380));
+        scroll.setPreferredSize(new Dimension(680, 380));
         kartu.add(scroll, BorderLayout.CENTER);
         return kartu;
     }
