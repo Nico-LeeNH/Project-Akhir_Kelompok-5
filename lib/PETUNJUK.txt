@@ -1,3 +1,0 @@
-Letakkan driver JDBC MySQL di folder ini, contoh: mysql-connector-j-8.2.0.jar
-(unduh dari https://dev.mysql.com/downloads/connector/j/ pilih "Platform Independent").
-Tanpa file ini, aplikasi tetap berjalan dengan penyimpanan sementara di memori.
