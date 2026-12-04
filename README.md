@@ -4,11 +4,13 @@ Aplikasi desktop berbasis **Java Swing** untuk memesan tiket masuk kebun binatan
 
 Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**. Pilar OOP yang diterapkan: **Interface** (`HargaTiket`), **Abstract Class** (`Tiket` dan `Satwa`), dan **Polymorphism**, didukung **Inheritance** dan **Encapsulation**.
 
-> **Anggota kelompok:** (isi nama dan NIM, maksimal 4 orang)
-> 1. ...
-> 2. ...
-
----
+> **Anggota Kelompok 5:**
+>
+> 1. Nico Lee Nathanael Handoko - 254107060005
+> 2. Rasya Pradipa Putra - 254107060005
+> 3. Rizal Maulana Hakimullah - 254107060005
+> 4. Sadam Putra Al Hani - 244107060130
+> 5. Silmi Camilia Aaliya Baryd - 254107060115
 
 ## 1. Fitur
 
