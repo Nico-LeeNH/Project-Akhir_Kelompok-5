@@ -7,8 +7,8 @@ Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**
 > **Anggota kelompok:**
 >
 > 1. Nico Lee Nathanael Handoko - 254107060005
-> 2. Rasya Pradipa Putra - 254107060005
-> 3. Rizal Maulana Hakimullah - 254107060005
+> 2. Rasya Pradipa Putra - 254107060083
+> 3. Rizal Maulana Hakimullah - 254107060012
 > 4. Sadam Putra Al Hani - 244107060130
 > 5. Silmi Camilia Aaliya Baryd - 254107060115
 
@@ -327,51 +327,3 @@ MainFrame ──berisi──▶ MainPanel ──berisi──▶ PanelPemesanan �
 | Nama pemesan | Wajib diisi, maksimal 50 karakter |
 | Tanggal kunjungan | Format `dd-MM-yyyy`, tanggal harus ada di kalender, tidak boleh sebelum hari ini |
 | Jumlah tiket | 1 sampai 100 |
-
----
-
-## 6. Cara Menjalankan
-
-**Kebutuhan:** JDK 11 atau lebih baru (diuji dengan JDK 21). Library tambahan tidak wajib. Untuk menyimpan data ke MySQL, letakkan driver JDBC (`mysql-connector-j-*.jar`) di folder `lib/`. Tanpa driver, aplikasi tetap berjalan dengan penyimpanan sementara di memori (data hilang saat aplikasi ditutup).
-
-### Opsi A: skrip bawaan
-
-- Linux / macOS: `./jalankan.sh`
-- Windows: klik dua kali `jalankan.bat`
-
-### Opsi B: manual lewat terminal
-
-```bash
-# dari folder proyek (Project-Akhir_Kelompok-5)
-mkdir bin
-javac -encoding UTF-8 -cp "lib/*" -d bin $(find src/main/java -name "*.java")     # Linux / macOS
-java -cp "bin:lib/*" frontend.Main
-```
-
-Windows (Command Prompt):
-
-```bat
-mkdir bin
-dir /s /b src\main\java\*.java > sources.txt
-javac -encoding UTF-8 -cp "lib/*" -d bin @sources.txt
-java -cp "bin;lib/*" frontend.Main
-```
-
-### Opsi C: lewat IDE (IntelliJ IDEA / Eclipse / NetBeans)
-
-Buat proyek Java baru, jadikan `src/main/java` sebagai source folder (dan `src/test/java` sebagai test folder), lalu jalankan `frontend.Main`.
-
----
-
-## 7. Pengujian
-
-Logika program diuji dengan **60 pengecekan otomatis** di `src/test/java/UjiLogika.java` (tanpa library tambahan): perhitungan tiap kategori termasuk batas diskon rombongan di 9 dan 10 tiket, semua aturan validasi, pembuatan kode pesanan, penghapusan, ringkasan, statistik per kategori, kategori terlaris, pencarian dan filter katalog satwa, polymorphism pada `Satwa`, serta lapisan penyimpanan (data lama dimuat dan nomor kode dilanjutkan). Seluruhnya lulus.
-
-```bash
-mkdir -p bin testbin
-javac -encoding UTF-8 -d bin $(find src/main/java -name "*.java")
-javac -encoding UTF-8 -cp bin -d testbin src/test/java/UjiLogika.java
-java -cp bin:testbin UjiLogika          # Windows: gunakan ; sebagai ganti :
-```
-
-Tampilan GUI diperiksa lewat skenario pada laporan (pratinjau tiap kategori, validasi, pesan, hapus, reset, katalog satwa, dan statistik).
