@@ -4,9 +4,13 @@ Aplikasi desktop berbasis **Java Swing** untuk memesan tiket masuk kebun binatan
 
 Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**. Pilar OOP yang diterapkan: **Interface** (`HargaTiket`), **Abstract Class** (`Tiket` dan `Satwa`), dan **Polymorphism**, didukung **Inheritance** dan **Encapsulation**.
 
-> **Anggota kelompok:** (isi nama dan NIM, maksimal 4 orang)
-> 1. ...
-> 2. ...
+> **Anggota kelompok:**
+>
+> 1. Nico Lee Nathanael Handoko - 254107060005
+> 2. Rasya Pradipa Putra - 254107060083
+> 3. Rizal Maulana Hakimullah - 254107060012
+> 4. Sadam Putra Al Hani - 244107060130
+> 5. Silmi Camilia Aaliya Baryd - 254107060115
 
 ---
 
@@ -39,24 +43,54 @@ Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**
 
 ## 2. Screenshot
 
-Seluruh screenshot (27 berkas) ada di folder `screenshots/`. Cuplikan utama:
+Tangkapan layar aplikasi saat dijalankan. Judul jendela menampilkan `Penyimpanan: Memori`, artinya aplikasi dijalankan tanpa MySQL dan data pesanan disimpan sementara di memori.
 
-| Halaman Pemesanan | Riwayat dan ringkasan |
-|---|---|
-| ![Tampilan awal](screenshots/01-tampilan-awal.png) | ![Riwayat](screenshots/11-riwayat-dan-ringkasan.png) |
+**1. Tampilan awal halaman Pemesanan**
+Form masih kosong, kategori Dewasa, harga Rp 50.000 per orang.
 
-| Halaman Katalog Satwa | Halaman Statistik |
-|---|---|
-| ![Katalog](screenshots/18-katalog-detail-burung.png) | ![Statistik](screenshots/23-statistik-terisi.png) |
+![Tampilan awal](screenshots/01-tampilan-awal.png)
 
-Daftar lengkap: `01`-`05` pratinjau harga tiap kategori, `06`-`08` validasi input, `09` pesanan berhasil, `10`-`14` riwayat dan hapus, `15`-`16` Reset, `17`-`21` dan `25` katalog satwa (daftar, detail, filter, pencarian, tidak ditemukan), `22`-`24` statistik (kosong, terisi, setelah hapus).
+**2. Pratinjau harga kategori Pelajar**
+2 tiket Pelajar mendapat diskon 30%, total Rp 70.000.
+
+![Pratinjau Pelajar](screenshots/02-pratinjau-pelajar.png)
+
+**3. Pratinjau harga kategori Rombongan**
+10 tiket Rombongan mendapat diskon 15%, total Rp 382.500. Pemanggilan hitung harga sama dengan kategori lain, tetapi hasilnya berbeda (polymorphism).
+
+![Pratinjau Rombongan](screenshots/03-pratinjau-rombongan-diskon.png)
+
+**4. Validasi input**
+Klik Pesan Tiket dengan nama kosong, muncul pesan "Nama pemesan wajib diisi."
+
+![Error nama kosong](screenshots/04-error-nama-kosong.png)
+
+**5. Riwayat pesanan dan ringkasan**
+Tiga pesanan masuk ke tabel: 3 pesanan, 15 tiket, total pendapatan Rp 602.500.
+
+![Riwayat dan ringkasan](screenshots/05-riwayat-dan-ringkasan.png)
+
+**6. Konfirmasi hapus**
+Dialog konfirmasi muncul sebelum pesanan KBH-001 dihapus.
+
+![Konfirmasi hapus](screenshots/06-konfirmasi-hapus.png)
+
+**7. Katalog Satwa**
+Elang Jawa dipilih, ciri kelompok dan jadwal makan tampil sesuai kelompoknya (Burung).
+
+![Katalog satwa](screenshots/07-katalog-detail.png)
+
+**8. Statistik penjualan**
+Pendapatan per kategori dalam tabel dan grafik, kategori terlaris Rombongan, total Rp 602.500.
+
+![Statistik](screenshots/08-statistik-terisi.png)
 
 ---
 
 ## 3. Struktur Proyek
 
 ```
-TiketKebunBinatang/
+Project-Akhir_Kelompok-5/
 ├── .github/workflows/build.yml           Cek kompilasi + pengujian otomatis (GitHub Actions)
 ├── .vscode/settings.json                 Pengaturan VS Code (source path, folder bin, lib)
 ├── bin/                                  Hasil kompilasi (dibuat otomatis)
@@ -185,7 +219,7 @@ public class TiketRombongan extends Tiket {
 Satu tipe referensi (`HargaTiket`) dapat menunjuk ke berbagai objek berbeda, dan pemanggilan method yang sama menghasilkan perilaku berbeda sesuai objeknya. Ada tiga tempat polymorphism terjadi:
 
 1. **Daftar kategori** di `PemesananController` bertipe `List<HargaTiket>` yang berisi `TiketDewasa`, `TiketAnak`, `TiketPelajar`, `TiketRombongan`, dan `TiketWisatawanAsing`.
-2. **Pratinjau harga** di `MainPanel.perbaruiPratinjau()`:
+2. **Pratinjau harga** di `PanelPemesanan.perbaruiPratinjau()`:
    ```java
    HargaTiket tiket = (HargaTiket) cmbKategori.getSelectedItem();
    lblTotal.setText(FormatUtil.rupiah(controller.hitungTotal(tiket, jumlah)));
@@ -255,7 +289,7 @@ lblJadwal.setText(html(s.getJadwalMakan()));
 TiketDewasa  TiketAnak  TiketPelajar  TiketRombongan  TiketWisatawanAsing
 
 Pesanan ──memegang──▶ HargaTiket          PemesananController ──mengelola──▶ Pesanan
-MainFrame ──berisi──▶ MainPanel ──memakai──▶ PemesananController
+MainFrame ──berisi──▶ MainPanel ──berisi──▶ PanelPemesanan ──memakai──▶ PemesananController
 ```
 
 ### Diagram kelas (katalog satwa)
@@ -274,9 +308,9 @@ MainFrame ──berisi──▶ MainPanel ──memakai──▶ PemesananContro
 
 1. **Mulai**: `Main` membuat `PemesananController`, lalu membuka `MainFrame` (berisi `MainPanel`) di Event Dispatch Thread.
 2. **Tampilan awal**: dropdown diisi dari `controller.getDaftarKategori()`. Tanggal kunjungan diisi otomatis dengan besok, dan pratinjau harga langsung tampil.
-3. **Pengguna mengubah kategori atau jumlah**: `MainPanel.perbaruiPratinjau()` memanggil `tiket.hitungHarga(jumlah)`, lalu label harga, keterangan diskon, dan total diperbarui.
+3. **Pengguna mengubah kategori atau jumlah**: `PanelPemesanan.perbaruiPratinjau()` memanggil `tiket.hitungHarga(jumlah)`, lalu label harga, keterangan diskon, dan total diperbarui.
 4. **Pengguna menekan "Pesan Tiket"**:
-   1. `MainPanel` mengirim nama, tanggal, kategori, dan jumlah ke `controller.buatPesanan(...)`.
+   1. `PanelPemesanan` mengirim nama, tanggal, kategori, dan jumlah ke `controller.buatPesanan(...)`.
    2. Controller memvalidasi input. Jika ada yang salah, `PemesananException` dilempar dan GUI menampilkan pesan error.
    3. Jika valid, controller membuat objek `Pesanan` dengan kode otomatis (`KBH-001`, `KBH-002`, ...) dan menyimpannya.
    4. GUI menambahkan baris ke tabel, memperbarui ringkasan, menampilkan dialog sukses, lalu mengosongkan form.
