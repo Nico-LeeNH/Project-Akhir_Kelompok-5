@@ -22,4 +22,4 @@ if errorlevel 1 (
 del sources.txt
 
 echo Menjalankan aplikasi...
-java -cp bin frontend.Main
+java -cp "bin;lib\*" frontend.Main

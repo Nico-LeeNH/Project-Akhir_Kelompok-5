@@ -5,3 +5,4 @@ sources.txt
 *.class
 .idea/
 *.iml
+data/

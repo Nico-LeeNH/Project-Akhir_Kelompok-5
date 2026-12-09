@@ -1,7 +1,10 @@
 import backend.controller.KatalogController;
+import backend.repository.KonfigurasiDatabase;
 import backend.repository.PenyimpananException;
 import backend.repository.PesananMemoriRepository;
+import backend.repository.PesananMySqlRepository;
 import backend.repository.PesananRepository;
+import backend.repository.PesananSqliteRepository;
 import backend.controller.PemesananController;
 import backend.controller.PemesananException;
 import backend.model.HargaTiket;
@@ -154,6 +157,76 @@ public class UjiLogika {
         sama("Kode berikutnya melanjutkan nomor terakhir", "KBH-008",
                 c2.buatPesanan("Baru", "31-12-2999", c2.getDaftarKategori().get(0), 1).getKode());
         sama("Kategori lama dikenali (Anak)", "Anak", c2.getDaftarPesanan().get(0).getTiket().getNamaKategori());
+
+        // Database SQLite: data harus bertahan setelah repository dibuka ulang (butuh lib/sqlite-jdbc di classpath)
+        java.io.File dbTes = java.io.File.createTempFile("uji-kebun", ".db");
+        dbTes.delete();
+        try {
+            PesananSqliteRepository db1 = new PesananSqliteRepository(dbTes.getPath());
+            PemesananController cDb = new PemesananController(db1);
+            sama("SQLite: nama penyimpanan", "SQLite", cDb.getNamaPenyimpanan());
+            sama("SQLite: database kosong", 0, cDb.getDaftarPesanan().size());
+            cDb.buatPesanan("Budi", "31-12-2999", cDb.getDaftarKategori().get(0), 3);
+            cDb.buatPesanan("O'Brien; DROP TABLE pesanan;--", "31-12-2999", cDb.getDaftarKategori().get(3), 10);
+            PemesananController cDb2 = new PemesananController(new PesananSqliteRepository(dbTes.getPath()));
+            sama("SQLite: data bertahan setelah dibuka ulang", 2, cDb2.getDaftarPesanan().size());
+            sama("SQLite: total dihitung ulang (Rombongan 10 tiket)", 382_500, cDb2.getDaftarPesanan().get(1).getTotal());
+            sama("SQLite: input berbahaya tersimpan apa adanya", "O'Brien; DROP TABLE pesanan;--",
+                    cDb2.getDaftarPesanan().get(1).getNamaPemesan());
+            sama("SQLite: kode berikutnya melanjutkan nomor", "KBH-003",
+                    cDb2.buatPesanan("Citra", "31-12-2999", cDb2.getDaftarKategori().get(0), 1).getKode());
+            sama("SQLite: hapus pesanan", true, cDb2.hapusPesanan("KBH-001"));
+            sama("SQLite: hapus kode tidak ada", false, new PesananSqliteRepository(dbTes.getPath()).hapus("KBH-999"));
+            sama("SQLite: sisa pesanan setelah hapus", 2,
+                    new PemesananController(new PesananSqliteRepository(dbTes.getPath())).getDaftarPesanan().size());
+        } finally {
+            dbTes.delete();
+        }
+
+        // MySQL/MariaDB: server salah/mati harus menghasilkan PenyimpananException (bukan crash)
+        gagalJika("MySQL: server tidak aktif -> PenyimpananException",
+                () -> new PesananMySqlRepository(new KonfigurasiDatabase("localhost", 1, "uji", "root", "")),
+                PenyimpananException.class);
+        gagalJika("MySQL: nama database berbahaya ditolak",
+                () -> new PesananMySqlRepository(new KonfigurasiDatabase("localhost", 3306, "x`; DROP DATABASE mysql;--", "root", "")),
+                PenyimpananException.class);
+
+        // Tes dengan server sungguhan hanya jalan jika diaktifkan: java -Dtes.mysql=true ...
+        if (System.getProperty("tes.mysql") == null) {
+            System.out.println("[LEWATI] Tes MySQL dengan server (aktifkan dengan -Dtes.mysql=true)");
+        } else {
+            KonfigurasiDatabase kfg = new KonfigurasiDatabase("localhost", 3306, "kebun_binatang_uji", "root", "");
+            try {
+                PemesananController m1 = new PemesananController(new PesananMySqlRepository(kfg));
+                sama("MySQL: nama penyimpanan", "MySQL", m1.getNamaPenyimpanan());
+                sama("MySQL: database baru kosong", 0, m1.getDaftarPesanan().size());
+                m1.buatPesanan("Budi", "31-12-2999", m1.getDaftarKategori().get(0), 3);
+                m1.buatPesanan("O'Brien; DROP TABLE pesanan;--", "31-12-2999", m1.getDaftarKategori().get(3), 10);
+                m1.buatPesanan("Zo\u00eb \u2615 \u4e2d\u6587", "31-12-2999", m1.getDaftarKategori().get(4), 3);
+                PemesananController m2 = new PemesananController(new PesananMySqlRepository(kfg));
+                sama("MySQL: data bertahan setelah dibuka ulang", 3, m2.getDaftarPesanan().size());
+                sama("MySQL: urutan sesuai waktu dibuat", "KBH-001", m2.getDaftarPesanan().get(0).getKode());
+                sama("MySQL: total dihitung ulang (Rombongan 10 tiket)", 382_500, m2.getDaftarPesanan().get(1).getTotal());
+                sama("MySQL: input berbahaya tersimpan apa adanya", "O'Brien; DROP TABLE pesanan;--",
+                        m2.getDaftarPesanan().get(1).getNamaPemesan());
+                sama("MySQL: karakter Unicode utuh", "Zo\u00eb \u2615 \u4e2d\u6587", m2.getDaftarPesanan().get(2).getNamaPemesan());
+                sama("MySQL: total Wisatawan Asing 3 tiket", 370_000, m2.getDaftarPesanan().get(2).getTotal());
+                sama("MySQL: tanggal kunjungan utuh", LocalDate.of(2999, 12, 31), m2.getDaftarPesanan().get(0).getTanggalKunjungan());
+                sama("MySQL: kode berikutnya melanjutkan nomor", "KBH-004",
+                        m2.buatPesanan("Citra", "31-12-2999", m2.getDaftarKategori().get(0), 1).getKode());
+                sama("MySQL: hapus pesanan", true, m2.hapusPesanan("KBH-001"));
+                sama("MySQL: hapus kode tidak ada", false, new PesananMySqlRepository(kfg).hapus("KBH-999"));
+                sama("MySQL: kode tidak dipakai ulang setelah hapus", "KBH-005",
+                        new PemesananController(new PesananMySqlRepository(kfg))
+                                .buatPesanan("Dewi", "31-12-2999", m2.getDaftarKategori().get(0), 1).getKode());
+            } finally {
+                try (java.sql.Connection konDrop = java.sql.DriverManager.getConnection(
+                        "jdbc:mariadb://localhost:3306/", "root", "");
+                     java.sql.Statement stDrop = konDrop.createStatement()) {
+                    stDrop.executeUpdate("DROP DATABASE IF EXISTS kebun_binatang_uji");
+                }
+            }
+        }
 
         System.out.println("\nHasil: " + lulus + " lulus, " + gagal + " gagal, total " + (lulus + gagal));
         if (gagal > 0) {

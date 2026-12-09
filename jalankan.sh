@@ -12,4 +12,4 @@ echo "Mengompilasi..."
 javac -encoding UTF-8 -d bin $(find src/main/java -name "*.java") || { echo "Kompilasi gagal."; exit 1; }
 
 echo "Menjalankan aplikasi..."
-java -cp bin frontend.Main
+java -cp "bin:lib/*" frontend.Main

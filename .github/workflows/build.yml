@@ -18,4 +18,4 @@ jobs:
       - name: Uji logika
         run: |
           javac -encoding UTF-8 -cp bin -d testbin src/test/java/UjiLogika.java
-          java -cp bin:testbin UjiLogika
+          java -cp "bin:testbin:lib/*" UjiLogika

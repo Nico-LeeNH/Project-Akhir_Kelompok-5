@@ -43,7 +43,7 @@ Project ini dibuat untuk tugas **Aplikasi GUI Sederhana & Penerapan Konsep OOP**
 
 ## 2. Screenshot
 
-Tangkapan layar aplikasi saat dijalankan. Data pesanan disimpan sementara di memori, sehingga hilang saat aplikasi ditutup.
+Tangkapan layar aplikasi saat dijalankan. Data pesanan disimpan di database MySQL/MariaDB (bisa dilihat di phpMyAdmin), sehingga tetap ada saat aplikasi dibuka kembali. Jika MySQL tidak aktif, data disimpan di SQLite. (Screenshot diambil sebelum database ditambahkan; tampilannya tidak berubah.)
 
 **1. Tampilan awal halaman Pemesanan**
 Form masih kosong, kategori Dewasa, harga Rp 50.000 per orang.
@@ -101,7 +101,10 @@ Project-Akhir_Kelompok-5/
 │   │   ├── backend/                      Semua yang ada "di belakang layar" (tanpa GUI)
 │   │   │   ├── repository/               Penyimpanan data
 │   │   │   │   ├── PesananRepository.java          INTERFACE penyimpanan pesanan
-│   │   │   │   ├── PesananMemoriRepository.java    implementasi penyimpanan di memori
+│   │   │   │   ├── PesananMySqlRepository.java     implementasi penyimpanan di MySQL/MariaDB (JDBC, phpMyAdmin)
+│   │   │   │   ├── PesananSqliteRepository.java    implementasi cadangan di database SQLite (satu file)
+│   │   │   │   ├── KonfigurasiDatabase.java        pengaturan koneksi (dari database.properties)
+│   │   │   │   ├── PesananMemoriRepository.java    implementasi cadangan terakhir di memori
 │   │   │   │   └── PenyimpananException.java       galat baca/tulis penyimpanan
 │   │   │   ├── model/                    Data dan aturan (inti OOP)
 │   │   │   │   ├── HargaTiket.java       INTERFACE
@@ -118,7 +121,7 @@ Project-Akhir_Kelompok-5/
 │   │   │   └── util/
 │   │   │       └── FormatUtil.java       Format rupiah
 │   │   └── frontend/                     Tampilan (Swing)
-│   │       ├── Main.java                 Titik masuk: buat penyimpanan memori, lalu buka jendela
+│   │       ├── Main.java                 Titik masuk: buka database (MySQL, cadangan SQLite lalu memori), lalu buka jendela
 │   │       ├── MainFrame.java            Jendela aplikasi (pembungkus)
 │   │       ├── MainPanel.java            Header, menu navigasi, dan CardLayout
 │   │       ├── page/                     Halaman
@@ -146,7 +149,7 @@ Controller hanya mengenal interface `PesananRepository`, jadi penyimpanan bisa d
 
 - **backend/model**: menyimpan data dan aturan harga. Tidak tahu apa pun tentang GUI maupun penyimpanan.
 - **backend/controller**: menerima input dari GUI, memvalidasi, lalu memanggil model dan repository.
-- **backend/repository**: menyimpan dan membaca pesanan. Saat ini implementasinya `PesananMemoriRepository` (data di memori, hilang saat aplikasi ditutup).
+- **backend/repository**: menyimpan dan membaca pesanan. Implementasi utamanya `PesananMySqlRepository` (MySQL/MariaDB lewat JDBC, data permanen dan terlihat di phpMyAdmin). Cadangannya `PesananSqliteRepository` (satu file) lalu `PesananMemoriRepository` (memori).
 - **frontend**: hanya mengurus tampilan dan menangkap klik pengguna.
 
 ---
@@ -312,14 +315,14 @@ Windows:
 mkdir bin
 dir /s /b src\main\java\*.java > sources.txt
 javac -encoding UTF-8 -d bin @sources.txt
-java -cp bin frontend.Main
+java -cp "bin;lib\*" frontend.Main
 ```
 
 Linux/Mac:
 ```
 mkdir -p bin
 javac -encoding UTF-8 -d bin $(find src/main/java -name "*.java")
-java -cp bin frontend.Main
+java -cp "bin:lib/*" frontend.Main
 ```
 
 **Lewat VS Code:** pasang *Extension Pack for Java*, buka folder project, lalu pilih **Run and Debug** → **Jalankan Aplikasi** (kelas utama `frontend.Main`).
@@ -327,6 +330,60 @@ java -cp bin frontend.Main
 **Menjalankan pengujian logika**
 ```
 javac -encoding UTF-8 -cp bin -d testbin src/test/java/UjiLogika.java
-java -cp bin:testbin UjiLogika
+java -cp "bin:testbin:lib/*" UjiLogika
 ```
-(di Windows, pakai `;` sebagai pengganti `:` pada `-cp`).
+(di Windows, pakai `;` sebagai pengganti `:` pada `-cp`, dan `lib\*`).
+
+## 7. Database (MySQL + phpMyAdmin)
+
+Pesanan disimpan di **MySQL/MariaDB** lewat **JDBC**, sehingga datanya bisa dilihat dan dikelola di **phpMyAdmin**.
+
+**Cara menyiapkan (XAMPP)**
+
+1. Pasang XAMPP, lalu di XAMPP Control Panel tekan **Start** pada **MySQL** (Apache hanya perlu jika ingin membuka phpMyAdmin).
+2. Jalankan aplikasi (`jalankan.bat` / `jalankan.sh`). Database `kebun_binatang` dan tabel `pesanan` **dibuat otomatis** saat pertama kali.
+3. Buka `http://localhost/phpmyadmin`, pilih database **kebun_binatang**, lalu tabel **pesanan**. Setiap pesanan yang dibuat di aplikasi langsung muncul di sana.
+
+Jika pengaturan XAMPP Anda berbeda (kata sandi root, port, dll.), ubah file `database.properties` di folder project:
+
+```
+db.host=localhost
+db.port=3306
+db.nama=kebun_binatang
+db.user=root
+db.password=
+```
+
+Jika ingin membuat database secara manual, impor `database/kebun_binatang.sql` lewat tab **Import** di phpMyAdmin.
+
+**Struktur tabel `pesanan`**
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | INT, auto increment | urutan pembuatan |
+| `kode` | VARCHAR(20), unik | contoh `KBH-001` |
+| `nama_pemesan` | VARCHAR(100) | nama pemesan |
+| `tanggal_kunjungan` | DATE | tanggal kunjungan |
+| `kategori` | VARCHAR(30) | nama kategori tiket, mis. `Rombongan` |
+| `jumlah` | INT | jumlah tiket |
+| `total` | INT | total harga (arsip; saat dibaca, total dihitung ulang oleh `tiket.hitungHarga()`) |
+| `dibuat_pada` | TIMESTAMP | waktu pesanan dibuat |
+
+**Mengapa mudah ditambahkan?** Controller sejak awal hanya mengenal interface `PesananRepository`. Database cukup dibuat sebagai implementasi baru tanpa mengubah controller maupun GUI. Ini contoh nyata manfaat **Interface** dan **Polymorphism**: `Main` hanya memilih implementasi mana yang dipakai.
+
+```
+PesananRepository  (interface)
+ ├── PesananMySqlRepository    -> MySQL/MariaDB (utama, terlihat di phpMyAdmin)
+ ├── PesananSqliteRepository   -> SQLite, satu file data/kebun_binatang.db (cadangan 1)
+ └── PesananMemoriRepository   -> memori (cadangan 2)
+```
+
+**Urutan cadangan.** `Main` mencoba MySQL dulu. Jika server MySQL tidak menyala atau login ditolak, aplikasi beralih ke SQLite; jika SQLite juga gagal, ke memori. Aplikasi tidak pernah crash karena database, dan alasan peralihan dicetak di terminal.
+
+**Hal penting**
+- Semua query memakai `PreparedStatement`, sehingga aman dari SQL injection (diuji dengan nama berisi `DROP TABLE`). Nama database dibatasi huruf, angka, dan garis bawah karena dipakai sebagai identifier SQL.
+- Karakter Unicode (aksen, emoji, aksara non-Latin) tersimpan utuh (utf8mb4).
+- Nomor kode berikutnya dilanjutkan dari nomor terbesar di database, jadi tidak bentrok setelah aplikasi dibuka ulang.
+- Driver `lib/mariadb-java-client-2.7.6.jar` (MariaDB Connector/J, bekerja untuk MariaDB dan MySQL) dan `lib/sqlite-jdbc-3.46.1.3.jar` hanya dibutuhkan saat program berjalan, bukan saat kompilasi. Script `jalankan.bat` dan `jalankan.sh` sudah menyertakannya.
+- Folder `data/` (file SQLite) tidak ikut git. Untuk mengosongkan data MySQL, hapus baris di phpMyAdmin; untuk SQLite, hapus file `data/kebun_binatang.db`.
+- Pengujian dengan server MySQL sungguhan bersifat opsional: `java -Dtes.mysql=true -cp "bin:testbin:lib/*" UjiLogika` (server harus menyala; database uji dibuat dan dihapus otomatis). Tanpa opsi itu, bagian ini dilewati, sehingga GitHub Actions tetap berjalan tanpa server.
